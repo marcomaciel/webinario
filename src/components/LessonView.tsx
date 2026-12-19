@@ -32,8 +32,10 @@ export function LessonView({ webinar: w, mode, code, preview }: Props) {
       {preview && <div className="preview-bar">Pré-visualização ({mode}): nada é gravado nem enviado à Leadlovers.</div>}
       <main className="wrap lesson">
         <h1>{w.title}</h1>
+        {/* O script do VTurb mexe no elemento antes do React hidratar; a diferença é esperada. */}
         <div
           className="player"
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: `<vturb-smartplayer id="vid-${player}" style="display:block;margin:0 auto;width:100%"></vturb-smartplayer>`,
           }}
