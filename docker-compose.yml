@@ -1,0 +1,33 @@
+# Local: "docker compose up -d db" sobe só o banco (use npm run dev para o app).
+# "docker compose --profile app up --build" sobe banco + app como vai rodar no Coolify.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: webinario
+      POSTGRES_PASSWORD: webinario
+      POSTGRES_DB: webinario
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U webinario"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    profiles: ["app"]
+    env_file: .env.local
+    environment:
+      DATABASE_URL: postgres://webinario:webinario@db:5432/webinario
+      INSECURE_COOKIES: "1" # local sem HTTPS
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -1,0 +1,31 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { isValidSlug, slugify } from "../src/lib/slug.ts";
+import { parseVturbEmbed } from "../src/lib/vturb.ts";
+import { isValidCode, newCode } from "../src/lib/codes.ts";
+
+const EMBED = `<vturb-smartplayer id="vid-6a11c692745d41ed7058c357" style="display: block; margin: 0 auto; width: 100%; "></vturb-smartplayer> <script type="text/javascript"> var s=document.createElement("script"); s.src="https://scripts.converteai.net/cddf086f-b911-45e1-9f27-40bc790eda73/players/6a11c692745d41ed7058c357/v4/player.js", s.async=!0,document.head.appendChild(s); </script>`;
+
+test("slug legível a partir do título", () => {
+  assert.equal(slugify("Reiki Nível 1: Cura Energética!"), "reiki-nivel-1-cura-energetica");
+  assert.ok(isValidSlug("reiki-nivel-1"));
+  assert.ok(!isValidSlug("admin"));
+  assert.ok(!isValidSlug("Com Espaço"));
+});
+
+test("embed do VTurb vira conta + player", () => {
+  assert.deepEqual(parseVturbEmbed(EMBED), {
+    account: "cddf086f-b911-45e1-9f27-40bc790eda73",
+    player: "6a11c692745d41ed7058c357",
+  });
+  assert.equal(parseVturbEmbed("<iframe src='https://youtube.com'>"), null);
+  assert.equal(parseVturbEmbed(EMBED.replace('vid-6a11c692745d41ed7058c357', "vid-000000000000000000000000")), null);
+});
+
+test("código pessoal", () => {
+  const c = newCode();
+  assert.equal(c.length, 8);
+  assert.ok(isValidCode(c));
+  assert.ok(!/[01ilo]/.test(c));
+  assert.ok(!isValidCode("a'; drop"));
+});

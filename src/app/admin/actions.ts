@@ -1,0 +1,112 @@
+"use server";
+
+import { eq, like } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { verify } from "@node-rs/argon2";
+import { db, schema } from "@/db";
+import { raiseAlert } from "@/lib/alerts";
+import { retryJob } from "@/lib/jobs";
+import { getSession, requireAdmin } from "@/lib/session";
+import { setSetting, SETTING_KEYS } from "@/lib/settings";
+import { parseWebinar, valuesFromForm, type WebinarFormValues } from "@/lib/webinar-form";
+import * as ll from "@/lib/leadlovers";
+
+export async function login(_: { error?: string; email?: string } | undefined, fd: FormData) {
+  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const password = String(fd.get("password") ?? "");
+  const [admin] = await db.select().from(schema.admins).where(eq(schema.admins.email, email));
+  const ok = admin ? await verify(admin.passwordHash, password) : false;
+  if (!admin || !ok) {
+    await new Promise((r) => setTimeout(r, 600)); // freia tentativa de senha
+    return { error: "E-mail ou senha inválidos.", email };
+  }
+  const s = await getSession();
+  s.adminId = admin.id;
+  s.email = admin.email;
+  await s.save();
+  redirect("/admin");
+}
+
+export async function logout() {
+  const s = await getSession();
+  s.destroy();
+  redirect("/admin/login");
+}
+
+export type SaveState = { values: WebinarFormValues; errors: Record<string, string>; saved?: boolean; version: number };
+
+export async function saveWebinar(prev: SaveState, fd: FormData): Promise<SaveState> {
+  await requireAdmin();
+  const id = Number(fd.get("id") ?? 0) || null;
+  const values = valuesFromForm(fd);
+  const { data, errors } = parseWebinar(values);
+  if (!data) return { values, errors, version: prev.version + 1 };
+
+  const [clash] = await db.select({ id: schema.webinars.id }).from(schema.webinars).where(eq(schema.webinars.slug, data.slug));
+  if (clash && clash.id !== id) {
+    return { values, errors: { slug: "Já existe um webinário com este endereço." }, version: prev.version + 1 };
+  }
+  if (id) {
+    await db.update(schema.webinars).set({ ...data, updatedAt: new Date() }).where(eq(schema.webinars.id, id));
+    revalidatePath("/admin");
+    return { values: { ...values, slug: data.slug }, errors: {}, saved: true, version: prev.version + 1 };
+  }
+  const [created] = await db.insert(schema.webinars).values(data).returning({ id: schema.webinars.id });
+  redirect(`/admin/webinars/${created.id}?criado=1`);
+}
+
+export async function duplicateWebinar(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  const [w] = await db.select().from(schema.webinars).where(eq(schema.webinars.id, id));
+  if (!w) redirect("/admin");
+  const taken = new Set(
+    (await db.select({ slug: schema.webinars.slug }).from(schema.webinars).where(like(schema.webinars.slug, `${w.slug}-copia%`))).map(
+      (r) => r.slug,
+    ),
+  );
+  let slug = `${w.slug}-copia`;
+  for (let i = 2; taken.has(slug); i++) slug = `${w.slug}-copia-${i}`;
+  const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = w;
+  const [copy] = await db
+    .insert(schema.webinars)
+    .values({ ...rest, slug, title: `${w.title} (cópia)`, status: "rascunho" })
+    .returning({ id: schema.webinars.id });
+  redirect(`/admin/webinars/${copy.id}`);
+}
+
+export async function retryJobAction(fd: FormData) {
+  await requireAdmin();
+  await retryJob(Number(fd.get("id")));
+  revalidatePath("/admin/integracoes");
+}
+
+export async function saveSettings(_: unknown, fd: FormData) {
+  await requireAdmin();
+  const fieldId = String(fd.get("linkFieldId") ?? "").trim();
+  const url = String(fd.get("appUrl") ?? "").trim().replace(/\/+$/, "");
+  const alertEmail = String(fd.get("alertEmail") ?? "").trim();
+  if (fieldId && !/^\d+$/.test(fieldId)) return { error: "O id do campo dinâmico é um número." };
+  if (url && !/^https?:\/\/[^/\s]+$/.test(url)) return { error: "Endereço da aula: só o domínio, ex. https://aula.universidadereiki.com" };
+  await setSetting(SETTING_KEYS.linkFieldId, fieldId);
+  await setSetting(SETTING_KEYS.appUrl, url);
+  await setSetting(SETTING_KEYS.alertEmail, alertEmail);
+  revalidatePath("/admin/configuracoes");
+  return { ok: "Configurações salvas." };
+}
+
+export async function testAlert() {
+  await requireAdmin();
+  await raiseAlert(`teste:${Date.now()}`, "Alerta de teste", "Se você recebeu este e-mail, os alertas estão funcionando.");
+  revalidatePath("/admin/alertas");
+}
+
+export async function loadDynamicFields(): Promise<{ text: string }> {
+  await requireAdmin();
+  try {
+    return { text: JSON.stringify(await ll.listDynamicFields(), null, 2) };
+  } catch (err) {
+    return { text: `Erro: ${err instanceof Error ? err.message : String(err)}` };
+  }
+}
