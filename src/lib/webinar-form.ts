@@ -93,7 +93,7 @@ export function valuesFromWebinar(w?: Partial<Webinar>): WebinarFormValues {
     logoUrl: x.logoUrl ?? "",
     colorPrimary: x.colorPrimary ?? "#6e2878",
     colorAccent: x.colorAccent ?? "#a848b0",
-    colorBackground: x.colorBackground ?? "#faf6fb",
+    colorBackground: x.colorBackground ?? "#ffffff",
     fontFamily: x.fontFamily ?? "marca",
     llMachineCode: x.llMachineCode ?? "",
     llSequenceCode: x.llSequenceCode ?? "",
