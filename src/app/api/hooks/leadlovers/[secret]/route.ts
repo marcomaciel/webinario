@@ -50,7 +50,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sec
 
   const slug = req.nextUrl.searchParams.get("webinar") ?? "";
   const data = { ...Object.fromEntries(req.nextUrl.searchParams), ...(await readBody(req)) };
-  const email = pick(data, ["email", "e-mail", "mail"]).toLowerCase();
+  // "+" enviado sem codificar chega como espaço (ex.: fulano+teste@gmail.com); e-mail não tem espaço, então volta a ser "+"
+  const email = pick(data, ["email", "e-mail", "mail"]).replace(/ /g, "+").toLowerCase();
   const reject = async (reason: string) => {
     await raiseAlert(
       `httppost-rejeitado:${slug || "sem-slug"}`,
