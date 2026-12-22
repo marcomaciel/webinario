@@ -3,7 +3,7 @@
 import { createContext, useActionState, useContext, useState } from "react";
 import { saveWebinar, type SaveState } from "@/app/admin/actions";
 import { slugify } from "@/lib/slug";
-import type { WebinarFormValues } from "@/lib/webinar-form";
+import { FONTS, type WebinarFormValues } from "@/lib/webinar-form";
 
 type Ctx = { v: WebinarFormValues; err: Record<string, string> };
 const FormCtx = createContext<Ctx>({ v: {}, err: {} });
@@ -42,6 +42,36 @@ function C({ name, label }: { name: string; label: string }) {
   return (
     <label className="row" style={{ color: "var(--fg)" }}>
       <input type="checkbox" name={name} defaultChecked={!!v[name]} /> {label}
+    </label>
+  );
+}
+
+function S({ name, label, options }: { name: string; label: string; options: Record<string, string> }) {
+  const { v } = useContext(FormCtx);
+  return (
+    <label>
+      {label}
+      <select name={name} defaultValue={v[name]}>
+        {Object.entries(options).map(([k, l]) => (
+          <option key={k} value={k}>{l}</option>
+        ))}
+      </select>
+      <Err name={name} />
+    </label>
+  );
+}
+
+function Color({ name, label }: { name: string; label: string }) {
+  const { v } = useContext(FormCtx);
+  const [val, setVal] = useState(v[name]);
+  return (
+    <label>
+      {label}
+      <span className="row">
+        <input type="color" value={/^#[0-9a-f]{6}$/i.test(val) ? val : "#000000"} onChange={(e) => setVal(e.target.value)} style={{ width: 48, padding: 2 }} />
+        <input name={name} value={val} onChange={(e) => setVal(e.target.value)} style={{ flex: 1 }} />
+      </span>
+      <Err name={name} />
     </label>
   );
 }
@@ -101,8 +131,31 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
               <option value="encerrado">Encerrado</option>
             </select>
           </label>
-          <F name="coverUrl" label="Imagem de capa (https://, opcional)" />
           <T name="description" label="Descrição (aparece no compartilhamento do link)" rows={2} />
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Página de inscrição</legend>
+        <p className="hint" style={{ marginTop: 0 }}>
+          Endereço para os anúncios: {appUrl}/{slug || "..."} (os utm_* do link são guardados com a inscrição).
+        </p>
+        <div className="grid">
+          <T name="regSubtitle" label="Subtítulo (promessa da aula)" rows={2} />
+          <T name="regEmbed" label="Vídeo de apresentação do VTurb (opcional; vazio = imagem de capa)" rows={3} />
+          <T name="learnItems" label="O que você vai aprender (um item por linha, de 3 a 5)" rows={5} />
+          <F name="regButtonLabel" label="Texto do botão de inscrição" />
+          <T name="consentText" label="Texto da autorização (consentimento)" rows={2} />
+          <C name="remindersEnabled" label="Oferecer lembrete em outro horário (além de assistir agora)" />
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Apresentadora</legend>
+        <div className="grid">
+          <F name="presenterName" label="Nome" />
+          <F name="presenterPhotoUrl" label="Foto (https://)" />
+          <T name="presenterBio" label="Bio curta" rows={3} />
         </div>
       </fieldset>
 
@@ -133,8 +186,22 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           <F name="productName" label="Nome do produto" />
           <F name="checkoutUrl" label="Link do checkout (Hotmart)" />
           <F name="hotmartProductCode" label="Código do produto na Hotmart" hint="Para a integração futura de compras." />
-          <F name="buttonLabel" label="Texto do botão (replay)" />
-          <T name="offerText" label="Texto da oferta (aparece no replay junto do botão)" rows={2} />
+          <F name="buttonLabel" label="Texto do botão de compra" hint="Desligue o botão (CTA) no player do VTurb: o botão agora é o nosso, que registra quem clicou." />
+          <T name="offerText" label="Texto da oferta (aparece junto do botão)" rows={2} />
+          <F name="offerDeadlineHours" label="Prazo da condição especial (horas após chegar na oferta, 0 = sem prazo)" type="number" min={0} />
+          <F name="normalPriceUrl" label="Link do preço normal (depois do prazo)" />
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Blocos de venda (aparecem abaixo do vídeo)</legend>
+        <p className="hint" style={{ marginTop: 0 }}>Use o caractere | para separar as partes de cada linha.</p>
+        <div className="grid">
+          <T name="offerBullets" label="O que a pessoa recebe (um item por linha)" rows={5} />
+          <T name="bonuses" label="Bônus (Título | descrição, um por linha)" rows={4} />
+          <T name="guaranteeText" label="Garantia" rows={2} />
+          <T name="testimonials" label="Depoimentos (Nome | depoimento | foto https opcional, um por linha)" hint="Aparecem também na página de inscrição." rows={5} />
+          <T name="faq" label="Perguntas frequentes (Pergunta | resposta, uma por linha)" hint="Aparecem também na página de inscrição." rows={5} />
         </div>
       </fieldset>
 
@@ -174,6 +241,27 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
         </div>
       </fieldset>
 
+      <fieldset>
+        <legend>Visual</legend>
+        <div className="grid">
+          <F name="logoUrl" label="Logo (https://)" />
+          <F name="coverUrl" label="Imagem de capa (https://)" hint="Aparece na inscrição sem vídeo e ao compartilhar o link no WhatsApp." />
+          <Color name="colorPrimary" label="Cor principal" />
+          <Color name="colorAccent" label="Cor do botão" />
+          <Color name="colorBackground" label="Cor de fundo" />
+          <S name="fontFamily" label="Fonte" options={Object.fromEntries(Object.entries(FONTS).map(([k, f]) => [k, f.label]))} />
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Leadlovers: onde entra quem se inscreve pela nossa página</legend>
+        <div className="grid">
+          <F name="llMachineCode" label="Código da máquina" />
+          <F name="llSequenceCode" label="Código da sequência de e-mail" />
+          <F name="llLevelCode" label="Código do nível" />
+        </div>
+      </fieldset>
+
       {id && (
         <fieldset>
           <legend>Leadlovers</legend>
@@ -181,13 +269,18 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           <code style={{ wordBreak: "break-all" }}>{hookUrl}?webinar={slug}</code>
           <p className="hint">
             Tags aplicadas: {slug}-link-pronto (dispara as boas-vindas), {slug}-abriu, {slug}-play, {slug}-25/50/75/100, {slug}-oferta,{" "}
-            {slug}-nao-abriu, {slug}-replay-abriu.
+            {slug}-clicou, {slug}-perguntou, {slug}-lembrete (no horário escolhido), {slug}-nao-abriu, {slug}-replay-abriu.
           </p>
         </fieldset>
       )}
 
       <div className="row">
         <button disabled={pending}>{pending ? "Salvando..." : "Salvar"}</button>
+        {id && (
+          <a className="btn secondary" href={`/admin/preview/${id}?modo=inscricao`} target="_blank">
+            Pré-visualizar inscrição
+          </a>
+        )}
         {id && (
           <a className="btn secondary" href={`/admin/preview/${id}`} target="_blank">
             Pré-visualizar aula

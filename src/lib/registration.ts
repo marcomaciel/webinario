@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { Registration, Webinar } from "@/db/schema";
 import { newCode } from "./codes";
@@ -8,7 +8,38 @@ import { tagFor, tagMarkFromEventKind } from "./tags";
 /** HttpPost repetido dentro desta janela é a mesma inscrição (Leadlovers às vezes reenvia). */
 const SAME_REGISTRATION_WINDOW_MS = 10 * 60_000;
 
-export type RegisterInput = { email: string; name?: string; phone?: string };
+export type Utm = { source: string; medium: string; campaign: string; content: string; term: string };
+export type RegisterInput = {
+  email: string;
+  name?: string;
+  phone?: string;
+  source?: "leadlovers" | "pagina";
+  consent?: boolean;
+  reminderAt?: Date | null;
+  utm?: Partial<Utm>;
+};
+
+const UTM_KEYS = ["source", "medium", "campaign", "content", "term"] as const;
+
+/** Lê utm_* de qualquer objeto de campos (formulário, query ou HttpPost). */
+export function pickUtm(get: (k: string) => string | null | undefined): Partial<Utm> {
+  const out: Partial<Utm> = {};
+  for (const k of UTM_KEYS) {
+    const v = get(`utm_${k}`);
+    if (v) out[k] = String(v).trim().slice(0, 200);
+  }
+  return out;
+}
+
+function utmColumns(u?: Partial<Utm>) {
+  return {
+    utmSource: u?.source ?? "",
+    utmMedium: u?.medium ?? "",
+    utmCampaign: u?.campaign ?? "",
+    utmContent: u?.content ?? "",
+    utmTerm: u?.term ?? "",
+  };
+}
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -26,7 +57,7 @@ export function isEmail(s: string): boolean {
 export async function register(webinar: Webinar, input: RegisterInput) {
   const email = normalizeEmail(input.email);
   const name = (input.name ?? "").trim().slice(0, 200);
-  const phone = (input.phone ?? "").replace(/[^\d+]/g, "").slice(0, 30);
+  const phone = (input.phone ?? "").replace(/\D/g, "").slice(0, 20);
 
   const [lead] = await db
     .insert(schema.leads)
@@ -55,6 +86,15 @@ export async function register(webinar: Webinar, input: RegisterInput) {
     .limit(1);
 
   if (last && Date.now() - last.registeredAt.getTime() < SAME_REGISTRATION_WINDOW_MS) {
+    // mesmo envio repetido: só atualiza o horário do lembrete se veio um novo
+    if (input.reminderAt !== undefined && input.reminderAt?.getTime() !== last.reminderAt?.getTime()) {
+      const [updated] = await db
+        .update(schema.registrations)
+        .set({ reminderAt: input.reminderAt, reminderSentAt: null })
+        .where(eq(schema.registrations.id, last.id))
+        .returning();
+      return { registration: updated, lead, created: false };
+    }
     return { registration: last, lead, created: false };
   }
 
@@ -70,7 +110,15 @@ export async function register(webinar: Webinar, input: RegisterInput) {
       try {
         const [r] = await tx
           .insert(schema.registrations)
-          .values({ leadId: lead.id, webinarId: webinar.id, code: newCode() })
+          .values({
+            leadId: lead.id,
+            webinarId: webinar.id,
+            code: newCode(),
+            source: input.source ?? "leadlovers",
+            consentAt: input.consent ? new Date() : null,
+            reminderAt: input.reminderAt ?? null,
+            ...utmColumns(input.utm),
+          })
           .returning();
         return r;
       } catch (err) {
@@ -125,6 +173,13 @@ export async function recordMark(
     .onConflictDoNothing()
     .returning({ id: schema.events.id });
   if (!inserted.length) return false;
+  // prazo da oferta conta a partir daqui (no replay a oferta aparece desde o início)
+  if ((kind === "oferta" || kind === "replay-abriu") && !registration.offerReachedAt) {
+    await db
+      .update(schema.registrations)
+      .set({ offerReachedAt: new Date() })
+      .where(and(eq(schema.registrations.id, registration.id), isNull(schema.registrations.offerReachedAt)));
+  }
   if (registration.active) {
     await enqueue("ll.tag", { email, tag: tagFor(webinar.slug, tagMarkFromEventKind(kind)) });
   }

@@ -11,6 +11,7 @@ export default async function PainelLayout({ children }: { children: React.React
       <header>
         <strong>Aulas</strong>
         <Link href="/admin">Webinários</Link>
+        <Link href="/admin/perguntas">Perguntas</Link>
         <Link href="/admin/integracoes">Integrações</Link>
         <Link href="/admin/alertas">Alertas</Link>
         <Link href="/admin/configuracoes">Configurações</Link>

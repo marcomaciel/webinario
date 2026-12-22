@@ -45,6 +45,45 @@ export const webinars = pgTable("webinars", {
   hotmartProductCode: text("hotmart_product_code").notNull().default(""),
   buttonLabel: text("button_label").notNull().default("Quero garantir minha vaga"),
 
+  // Oferta com prazo por pessoa (0 = sem prazo). Vencido, o botão leva ao preço normal.
+  offerDeadlineHours: integer("offer_deadline_hours").notNull().default(0),
+  normalPriceUrl: text("normal_price_url").notNull().default(""),
+
+  // Página de inscrição (tudo por campos)
+  regSubtitle: text("reg_subtitle").notNull().default(""),
+  regVturbAccount: text("reg_vturb_account").notNull().default(""), // vídeo teaser opcional
+  regVturbPlayer: text("reg_vturb_player").notNull().default(""),
+  learnItems: jsonb("learn_items").$type<string[]>().notNull().default([]),
+  regButtonLabel: text("reg_button_label").notNull().default("Quero assistir à aula"),
+  consentText: text("consent_text")
+    .notNull()
+    .default("Aceito receber mensagens por e-mail e WhatsApp sobre esta aula."),
+  remindersEnabled: boolean("reminders_enabled").notNull().default(true),
+
+  // Apresentadora
+  presenterName: text("presenter_name").notNull().default(""),
+  presenterBio: text("presenter_bio").notNull().default(""),
+  presenterPhotoUrl: text("presenter_photo_url").notNull().default(""),
+
+  // Blocos de venda (no lugar do HTML; o HTML continua como opção avançada)
+  offerBullets: jsonb("offer_bullets").$type<string[]>().notNull().default([]),
+  bonuses: jsonb("bonuses").$type<{ title: string; text: string }[]>().notNull().default([]),
+  guaranteeText: text("guarantee_text").notNull().default(""),
+  testimonials: jsonb("testimonials").$type<{ name: string; text: string; photoUrl: string }[]>().notNull().default([]),
+  faq: jsonb("faq").$type<{ q: string; a: string }[]>().notNull().default([]),
+
+  // Visual
+  logoUrl: text("logo_url").notNull().default(""),
+  colorPrimary: text("color_primary").notNull().default("#6b3fa0"),
+  colorAccent: text("color_accent").notNull().default("#e8a33d"),
+  colorBackground: text("color_background").notNull().default("#faf8f5"),
+  fontFamily: text("font_family").notNull().default("system"),
+
+  // Leadlovers: máquina e sequência para leads que chegam pela nossa página
+  llMachineCode: text("ll_machine_code").notNull().default(""),
+  llSequenceCode: text("ll_sequence_code").notNull().default(""),
+  llLevelCode: text("ll_level_code").notNull().default(""),
+
   // Acesso
   accessMode: text("access_mode").$type<AccessMode>().notNull().default("sem_prazo"),
   accessHours: integer("access_hours").notNull().default(48),
@@ -77,6 +116,16 @@ export const registrations = pgTable(
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
     maxPercent: integer("max_percent").notNull().default(0),
     notOpenedTagged: boolean("not_opened_tagged").notNull().default(false),
+    source: text("source").notNull().default("leadlovers"), // leadlovers | pagina
+    consentAt: timestamp("consent_at", { withTimezone: true }),
+    reminderAt: timestamp("reminder_at", { withTimezone: true }), // em UTC; escolhido no fuso do aparelho
+    reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
+    offerReachedAt: timestamp("offer_reached_at", { withTimezone: true }),
+    utmSource: text("utm_source").notNull().default(""),
+    utmMedium: text("utm_medium").notNull().default(""),
+    utmCampaign: text("utm_campaign").notNull().default(""),
+    utmContent: text("utm_content").notNull().default(""),
+    utmTerm: text("utm_term").notNull().default(""),
   },
   (t) => [index("registrations_lead_webinar").on(t.leadId, t.webinarId)],
 );
@@ -117,6 +166,24 @@ export const jobs = pgTable(
   (t) => [index("jobs_pending").on(t.status, t.runAt)],
 );
 
+/** Perguntas feitas abaixo do vídeo. Respondidas por WhatsApp ou e-mail, fora do sistema. */
+export const questions = pgTable(
+  "questions",
+  {
+    id: serial("id").primaryKey(),
+    registrationId: integer("registration_id")
+      .notNull()
+      .references(() => registrations.id, { onDelete: "cascade" }),
+    webinarId: integer("webinar_id").notNull().references(() => webinars.id, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    videoSecond: integer("video_second").notNull().default(0),
+    mode: text("mode").notNull().default("aula"),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("questions_webinar").on(t.webinarId, t.createdAt)],
+);
+
 export const alerts = pgTable("alerts", {
   id: serial("id").primaryKey(),
   key: text("key").notNull(),
@@ -144,3 +211,4 @@ export type Webinar = typeof webinars.$inferSelect;
 export type Lead = typeof leads.$inferSelect;
 export type Registration = typeof registrations.$inferSelect;
 export type Job = typeof jobs.$inferSelect;
+export type Question = typeof questions.$inferSelect;

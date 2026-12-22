@@ -110,3 +110,14 @@ export async function loadDynamicFields(): Promise<{ text: string }> {
     return { text: `Erro: ${err instanceof Error ? err.message : String(err)}` };
   }
 }
+
+export async function toggleAnswered(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  const answered = fd.get("answered") === "1";
+  await db
+    .update(schema.questions)
+    .set({ answeredAt: answered ? new Date() : null })
+    .where(eq(schema.questions.id, id));
+  revalidatePath("/admin/perguntas");
+}

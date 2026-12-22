@@ -15,6 +15,9 @@
   var sent = {};
   var maxPct = 0;
   var sales = document.getElementById("wb-sales");
+  var offerCard = document.getElementById("wb-offer");
+  var sideDefault = document.getElementById("wb-side-default");
+  var countdown = document.getElementById("wb-countdown");
   var revealKey = "wb-oferta-" + d.slug + "-" + d.code;
 
   function send(kind) {
@@ -35,7 +38,35 @@
 
   function reveal() {
     if (sales && sales.hidden) sales.hidden = false;
+    if (offerCard && offerCard.hidden) {
+      offerCard.hidden = false;
+      if (sideDefault) sideDefault.hidden = true;
+      startCountdown();
+    }
   }
+
+  // Contador do prazo da oferta. O servidor guarda quando a pessoa chegou na oferta;
+  // se ainda não sabe (chegou agora), conta a partir deste momento, como o servidor vai fazer.
+  var countdownTimer = null;
+  function startCountdown() {
+    if (!countdown || countdownTimer) return;
+    var deadline = countdown.dataset.deadline ? new Date(countdown.dataset.deadline).getTime() : Date.now() + Number(countdown.dataset.hours) * 3600000;
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function paint() {
+      var left = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+      if (left === 0) {
+        countdown.textContent = countdown.dataset.hasNormal ? "A condição especial terminou." : "";
+        countdown.className = "countdown over";
+        clearInterval(countdownTimer);
+        return;
+      }
+      var d = Math.floor(left / 86400), h = Math.floor((left % 86400) / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
+      countdown.textContent = "Condição especial termina em " + (d ? d + "d " : "") + pad(h) + ":" + pad(m) + ":" + pad(s);
+    }
+    paint();
+    countdownTimer = setInterval(paint, 1000);
+  }
+  if (offerCard && !offerCard.hidden) startCountdown();
   try { if (localStorage.getItem(revealKey)) reveal(); } catch (e) {}
 
   // abriu (feito no navegador para não contar robôs de pré-visualização de link do WhatsApp)
@@ -71,6 +102,7 @@
     var v = findVideo();
     if (!v) return;
     var t = v.currentTime || 0;
+    window.__wbTime = t;
     var duration = configuredDuration || (isFinite(v.duration) ? v.duration : 0);
     if (mode !== "aula") return; // no replay só registramos que abriu
     if (t > 0.5 && t !== last && !v.paused) send("play");

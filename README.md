@@ -38,6 +38,22 @@ O VTurb não toca em `localhost`. Por isso o teste local usa o domínio real apo
 Quando for para o Coolify, apague essa linha do `/etc/hosts` (`sudo nano /etc/hosts`), senão o seu Mac continua
 abrindo a versão local.
 
+## Páginas públicas
+
+- `/{slug}`: página de inscrição (endereço dos anúncios). Os `utm_*` do link ficam guardados na inscrição.
+  A pessoa escolhe assistir agora ou receber um lembrete em outro horário (calculado no fuso do aparelho e guardado
+  em UTC). Proteções: campo-isca, tempo mínimo assinado, 5 envios por IP a cada 10 minutos, formato de e-mail e
+  WhatsApp.
+- `/{slug}?id={código}`: aula. No computador, vídeo à esquerda e, no minuto da oferta, a oferta abre ao lado;
+  no celular, logo abaixo do vídeo. Abaixo: perguntas e blocos de venda.
+- `/{slug}/confirmado?id=`: confirmação do lembrete, com Google Agenda e arquivo .ics.
+- `/{slug}/comprar?id=`: botão de compra. Registra `{slug}-clicou` e abre o checkout da Hotmart com nome, e-mail e
+  telefone preenchidos e o código no `sck`. Depois do prazo da oferta, leva ao link do preço normal.
+- `/{slug}/acesso`: quem perdeu o link digita o e-mail.
+
+**No VTurb, desligue o botão (CTA) do player**: o botão de compra agora é o nosso, que sabe quem clicou.
+Vale ligar o "Continue Watching" do VTurb, para quem sai no meio retomar de onde parou.
+
 ## Configurar a Leadlovers
 
 1. Crie um campo dinâmico (ex.: `link_aula`). Em **Painel > Configurações**, o botão "Buscar campos dinâmicos"
@@ -47,8 +63,11 @@ abrindo a versão local.
    (a URL pronta aparece na tela do webinário).
 3. O app grava o link pessoal no campo dinâmico e aplica a tag `{slug}-link-pronto`. É essa tag que dispara a
    mensagem de boas-vindas com o campo `link_aula`.
-4. Os outros marcos viram tags para os follow-ups: `{slug}-abriu`, `-play`, `-25`, `-50`, `-75`, `-100`, `-oferta`,
-   `-nao-abriu` (depois do prazo configurado sem abrir) e `-replay-abriu`.
+4. Os outros marcos viram tags para os follow-ups: `{slug}-lembrete` (no horário que a pessoa escolheu: use para
+   mandar o link no WhatsApp), `-abriu`, `-play`, `-25`, `-50`, `-75`, `-100`, `-oferta`, `-clicou`, `-perguntou`,
+   `-nao-abriu` (depois do prazo configurado sem abrir, contado a partir do lembrete se houver) e `-replay-abriu`.
+5. Quem se inscreve pela nossa página é criado na Leadlovers na máquina, sequência e nível informados no cadastro do
+   webinário, com nome e WhatsApp.
 
 Se a pessoa se inscrever de novo (depois de 10 minutos), o app gera um código novo, desativa o antigo (o link antigo
 redireciona para o novo) e remove as tags antigas desse webinário antes de aplicar `link-pronto` de novo.
@@ -72,8 +91,10 @@ os que falharam.
 
 - **Webinários**: criar, editar, duplicar, pré-visualizar (aula e replay, sem gravar nada).
   Para ativar, o sistema exige embed válido do VTurb, duração, link de checkout e minuto da oferta dentro do vídeo.
-- **Resultados**: funil por marco, filtro por período e marco, exportação CSV (nome, e-mail, telefone, webinário,
-  inscrição, % assistido, chegou na oferta, último acesso) para venda ativa e recuperação.
+- **Resultados**: funil por marco, tabela por origem (UTM: inscritos, abriram, chegaram na oferta, clicaram),
+  filtro por período e marco (inclui "chegou na oferta e não clicou"), exportação CSV para venda ativa e recuperação.
+- **Perguntas**: o que as pessoas perguntaram, em que minuto, com link para o WhatsApp. Cada pergunta também chega
+  por e-mail (com SMTP configurado).
 - **Integrações**: fila de envios para a Leadlovers (5 tentativas com espera crescente, depois alerta).
 - **Alertas**: erros de página/API/rotina, HttpPost rejeitado, falha na Leadlovers, fila parada, player que não
   carregou. Alertas iguais em 1 hora são agrupados; com SMTP configurado, vão por e-mail.

@@ -50,9 +50,21 @@ async function runJob(job: Job): Promise<void> {
           await ll.removeTag(row.l.email, t.id);
         }
       }
+      // Lead da nossa página: cria na máquina/sequência configurada (quem veio da Leadlovers já está lá)
+      if (row.r.source === "pagina" && row.w.llMachineCode) {
+        await ll.createLead({
+          email: row.l.email,
+          name: row.l.name,
+          phone: row.l.phone,
+          machineCode: row.w.llMachineCode,
+          sequenceCode: row.w.llSequenceCode,
+          levelCode: row.w.llLevelCode,
+        });
+      }
       const link = `${await appUrl()}/${row.w.slug}?id=${row.r.code}`;
       await ll.upsertLead({
         email: row.l.email,
+        ...(row.r.source === "pagina" ? { name: row.l.name, phone: row.l.phone } : {}),
         dynamicFields: [{ id: fieldId, value: link }],
         tags: [tagFor(row.w.slug, "link-pronto")],
       });
@@ -130,8 +142,9 @@ export async function tagNotOpened(): Promise<void> {
         eq(schema.registrations.active, true),
         isNull(schema.registrations.firstOpenAt),
         eq(schema.registrations.notOpenedTagged, false),
+        // conta a partir do horário escolhido para o lembrete, se houver
         lte(
-          schema.registrations.registeredAt,
+          dsql`coalesce(${schema.registrations.reminderAt}, ${schema.registrations.registeredAt})`,
           dsql`now() - (${schema.webinars.notOpenedHours} * interval '1 hour')`,
         ),
       ),
@@ -141,6 +154,30 @@ export async function tagNotOpened(): Promise<void> {
     await db.update(schema.registrations).set({ notOpenedTagged: true }).where(eq(schema.registrations.id, r.id));
     await db.insert(schema.events).values({ registrationId: r.id, kind: "nao-abriu" }).onConflictDoNothing();
     await enqueue("ll.tag", { email: l.email, tag: tagFor(w.slug, "nao-abriu") });
+  }
+}
+
+/** Lembrete no horário escolhido: aplica {slug}-lembrete, que dispara o WhatsApp com o link na Leadlovers. */
+export async function sendReminders(): Promise<void> {
+  const rows = await db
+    .select({ r: schema.registrations, l: schema.leads, w: schema.webinars })
+    .from(schema.registrations)
+    .innerJoin(schema.leads, eq(schema.leads.id, schema.registrations.leadId))
+    .innerJoin(schema.webinars, eq(schema.webinars.id, schema.registrations.webinarId))
+    .where(
+      and(
+        eq(schema.registrations.active, true),
+        isNull(schema.registrations.reminderSentAt),
+        lte(schema.registrations.reminderAt, new Date()),
+      ),
+    )
+    .limit(500);
+  for (const { r, l, w } of rows) {
+    await db.update(schema.registrations).set({ reminderSentAt: new Date() }).where(eq(schema.registrations.id, r.id));
+    // quem já abriu a aula antes do horário não precisa do lembrete
+    if (r.firstOpenAt) continue;
+    await db.insert(schema.events).values({ registrationId: r.id, kind: "lembrete" }).onConflictDoNothing();
+    await enqueue("ll.tag", { email: l.email, tag: tagFor(w.slug, "lembrete") });
   }
 }
 

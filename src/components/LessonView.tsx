@@ -1,71 +1,96 @@
-import type { Webinar } from "@/db/schema";
+import type { Registration, Webinar } from "@/db/schema";
 import { cleanSalesHtml } from "@/lib/sanitize";
+import { offerDeadline, offerExpired } from "@/lib/offer";
+import { Faq, Presenter, SalesBlocks, Testimonials } from "./public/Blocks";
+import { PlayerEmbed } from "./public/PlayerEmbed";
+import { QuestionBox } from "./public/QuestionBox";
+import { Shell } from "./public/Shell";
 
 type Props = {
   webinar: Webinar;
   mode: "aula" | "replay";
-  code: string | null; // null = pré-visualização (não grava nada)
+  registration: Registration | null; // null = pré-visualização (não grava nada)
   preview?: boolean;
 };
 
 /**
- * Página da aula/replay. O HTML do player é gerado aqui a partir dos IDs validados
- * (nunca do embed colado). O rastreamento fica em /tracker.js, sem React no cliente.
+ * Página da aula/replay. Computador: vídeo à esquerda e, ao lado, a apresentadora; no minuto da oferta
+ * o painel lateral vira a oferta, sem cobrir o vídeo. Celular: tudo em coluna, oferta logo abaixo do vídeo.
+ * O rastreamento fica em /tracker.js.
  */
-export function LessonView({ webinar: w, mode, code, preview }: Props) {
+export function LessonView({ webinar: w, mode, registration: r, preview }: Props) {
   const isReplay = mode === "replay";
   const account = isReplay && w.replayVturbPlayer ? w.replayVturbAccount : w.lessonVturbAccount;
   const player = isReplay && w.replayVturbPlayer ? w.replayVturbPlayer : w.lessonVturbPlayer;
-  const scriptUrl = `https://scripts.converteai.net/${account}/players/${player}/v4/player.js`;
   const salesHtml = cleanSalesHtml(isReplay ? w.replaySalesHtml : w.lessonSalesHtml);
+  const offerFromStart = isReplay || w.offerSecond === 0;
+  const showOffer = isReplay ? w.replayShowOffer && !!w.checkoutUrl : !!w.checkoutUrl;
   const hideSales = !isReplay && w.revealSalesAtOffer && w.offerSecond > 0;
-  const showButton = isReplay && w.replayShowOffer && !!w.checkoutUrl;
+  const deadline = r ? offerDeadline(w, r) : null;
+  const expired = r ? offerExpired(w, r) : false;
+  const buyHref = r ? `/${w.slug}/comprar?id=${r.code}` : w.checkoutUrl;
 
   return (
-    <>
-      <link rel="preload" href={scriptUrl} as="script" />
-      <link rel="preload" href="https://scripts.converteai.net/lib/js/smartplayer-wc/v4/smartplayer.js" as="script" />
-      <link rel="dns-prefetch" href="https://cdn.converteai.net" />
-      <link rel="dns-prefetch" href="https://scripts.converteai.net" />
-      <link rel="dns-prefetch" href="https://images.converteai.net" />
-      <link rel="dns-prefetch" href="https://api.vturb.com.br" />
+    <Shell w={w}>
       {preview && <div className="preview-bar">Pré-visualização ({mode}): nada é gravado nem enviado à Leadlovers.</div>}
-      <main className="wrap lesson">
+      <main className="pub-main lesson">
         <h1>{w.title}</h1>
-        {/* O script do VTurb mexe no elemento antes do React hidratar; a diferença é esperada. */}
-        <div
-          className="player"
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{
-            __html: `<vturb-smartplayer id="vid-${player}" style="display:block;margin:0 auto;width:100%"></vturb-smartplayer>`,
-          }}
-        />
+        <div className="lesson-grid">
+          <div className="lesson-video">
+            <PlayerEmbed account={account} player={player} />
+          </div>
+          <aside className="lesson-side">
+            {showOffer && (
+              <div id="wb-offer" className="offer-card" hidden={!offerFromStart}>
+                {w.productName && <h2>{w.productName}</h2>}
+                {w.offerText && <p>{w.offerText}</p>}
+                {w.offerDeadlineHours > 0 && (
+                  <p
+                    id="wb-countdown"
+                    className={expired ? "countdown over" : "countdown"}
+                    data-deadline={deadline?.toISOString() ?? ""}
+                    data-hours={w.offerDeadlineHours}
+                    data-has-normal={w.normalPriceUrl ? "1" : ""}
+                  >
+                    {expired ? "A condição especial terminou." : "Condição especial por tempo limitado."}
+                  </p>
+                )}
+                <a className="cta" href={buyHref} target="_blank" rel="noopener">
+                  {w.buttonLabel}
+                </a>
+              </div>
+            )}
+            <div id="wb-side-default" hidden={showOffer && offerFromStart}>
+              <Presenter w={w} compact />
+            </div>
+          </aside>
+        </div>
         <div
           id="wb"
           hidden
           data-mode={mode}
           data-slug={w.slug}
-          data-code={code ?? ""}
+          data-code={r?.code ?? ""}
           data-preview={preview ? "1" : ""}
           data-duration={isReplay ? 0 : w.lessonDurationSeconds}
           data-offer={isReplay ? 0 : w.offerSecond}
           data-marks={isReplay ? "" : w.percentMarks.join(",")}
         />
-        {(salesHtml || showButton) && (
-          <section id="wb-sales" className="sales" hidden={hideSales}>
-            {showButton && (
-              <a className="cta" href={w.checkoutUrl} target="_blank" rel="noopener noreferrer">
-                {w.buttonLabel}
-              </a>
-            )}
-            {isReplay && w.offerText && <p style={{ textAlign: "center" }}>{w.offerText}</p>}
-            <div dangerouslySetInnerHTML={{ __html: salesHtml }} />
-          </section>
-        )}
+        <QuestionBox slug={w.slug} code={r?.code ?? ""} mode={mode} preview={!!preview} />
+        <div id="wb-sales" hidden={hideSales}>
+          <SalesBlocks w={w} />
+          {salesHtml && <section className="block" dangerouslySetInnerHTML={{ __html: salesHtml }} />}
+          <Testimonials w={w} />
+          {showOffer && (
+            <a className="cta" href={buyHref} target="_blank" rel="noopener">
+              {w.buttonLabel}
+            </a>
+          )}
+          <Faq w={w} />
+        </div>
       </main>
-      <script src={scriptUrl} async />
       <script src="/tracker.js" defer />
-    </>
+    </Shell>
   );
 }
 
@@ -88,6 +113,9 @@ export function EmailForm({ slug, message }: { slug: string; message?: string })
         <input type="email" name="e" required placeholder="seu@email.com" style={{ maxWidth: 280 }} />
         <button type="submit">Entrar</button>
       </form>
+      <p className="hint">
+        Ainda não se inscreveu? <a href={`/${slug}`}>Faça sua inscrição</a>
+      </p>
     </Notice>
   );
 }

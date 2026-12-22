@@ -13,9 +13,9 @@ async function handle(req: NextRequest, slug: string, rawEmail: string | null) {
   const w = await webinarBySlug(slug);
   if (!w || w.status === "rascunho") return go("/");
   const email = normalizeEmail(rawEmail ?? "");
-  if (!isEmail(email)) return go(`/${slug}`);
+  if (!isEmail(email)) return go(`/${slug}/acesso`);
   const row = await findActiveByEmail(w.id, email);
-  if (!row) return go(`/${slug}?nao=1`);
+  if (!row) return go(`/${slug}/acesso?nao=1`);
   return go(`/${slug}?id=${row.r.code}`);
 }
 

@@ -17,6 +17,9 @@ export const MARK_FILTERS: Record<string, string> = {
   oferta: "Chegou na oferta",
   "nao-oferta": "Abriu mas não chegou na oferta",
   "replay-abriu": "Abriu o replay",
+  clicou: "Clicou em comprar",
+  "nao-clicou": "Chegou na oferta e não clicou",
+  perguntou: "Fez pergunta",
 };
 
 /** Funil: quantas inscrições ativas atingiram cada marco. */
@@ -45,6 +48,12 @@ export type LeadRow = {
   registered_at: string;
   max_percent: number;
   oferta: boolean;
+  clicou: boolean;
+  source: string;
+  utm_source: string;
+  utm_medium: string;
+  utm_campaign: string;
+  utm_content: string;
   last_seen_at: string | null;
 };
 
@@ -55,7 +64,9 @@ export async function leadRows(f: Filters, limit = 100_000): Promise<LeadRow[]> 
   return sql<LeadRow[]>`
     select l.name, l.email, l.phone, w.title as webinar, r.max_percent,
       to_json(r.registered_at)#>>'{}' as registered_at, to_json(r.last_seen_at)#>>'{}' as last_seen_at,
-      exists(select 1 from events e where e.registration_id = r.id and e.kind = 'oferta') as oferta
+      exists(select 1 from events e where e.registration_id = r.id and e.kind = 'oferta') as oferta,
+      exists(select 1 from events e where e.registration_id = r.id and e.kind = 'clicou') as clicou,
+      r.source, r.utm_source, r.utm_medium, r.utm_campaign, r.utm_content
     from registrations r
     join leads l on l.id = r.lead_id
     join webinars w on w.id = r.webinar_id
@@ -68,7 +79,10 @@ export async function leadRows(f: Filters, limit = 100_000): Promise<LeadRow[]> 
         or (${mark} = 'nao-abriu' and r.first_open_at is null)
         or (${mark} = 'nao-oferta' and r.first_open_at is not null
             and not exists(select 1 from events e where e.registration_id = r.id and e.kind = 'oferta'))
-        or (${mark} in ('abriu','play','oferta','replay-abriu')
+        or (${mark} = 'nao-clicou'
+            and exists(select 1 from events e where e.registration_id = r.id and e.kind = 'oferta')
+            and not exists(select 1 from events e where e.registration_id = r.id and e.kind = 'clicou'))
+        or (${mark} in ('abriu','play','oferta','replay-abriu','clicou','perguntou')
             and exists(select 1 from events e where e.registration_id = r.id and e.kind = ${mark}))
         or (${pct}::text is not null and exists(select 1 from events e where e.registration_id = r.id and e.kind = ${pct}))
       )
@@ -86,14 +100,41 @@ export function fmtDate(v: Date | string | null): string {
 
 /** CSV com ; e BOM (abre certo no Excel em português). */
 export function toCsv(rows: LeadRow[]): string {
-  const head = ["nome", "e-mail", "telefone", "webinário", "data inscrição", "% assistido", "chegou na oferta", "último acesso"];
+  const head = [
+    "nome", "e-mail", "telefone", "webinário", "data inscrição", "% assistido", "chegou na oferta", "clicou em comprar",
+    "último acesso", "entrada", "utm_source", "utm_medium", "utm_campaign", "utm_content",
+  ];
   const esc = (v: string) => (/[";\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   // evita injeção de fórmula ao abrir no Excel/Sheets
   const safe = (v: string) => esc(/^[=@\t\r]|^[+-](?!\d)/.test(v) ? `'${v}` : v);
   const lines = rows.map((r) =>
-    [r.name, r.email, r.phone, r.webinar, fmtDate(r.registered_at), String(r.max_percent), r.oferta ? "sim" : "não", fmtDate(r.last_seen_at)]
+    [
+      r.name, r.email, r.phone, r.webinar, fmtDate(r.registered_at), String(r.max_percent), r.oferta ? "sim" : "não",
+      r.clicou ? "sim" : "não", fmtDate(r.last_seen_at), r.source === "pagina" ? "página" : "leadlovers",
+      r.utm_source, r.utm_medium, r.utm_campaign, r.utm_content,
+    ]
       .map(safe)
       .join(";"),
   );
   return "\uFEFF" + [head.join(";"), ...lines].join("\r\n");
+}
+
+/** Resultado por origem (UTM): inscritos, abriram, chegaram na oferta e clicaram. */
+export async function byCampaign(webinarId: number, f: Filters) {
+  const { from, to } = range(f);
+  return sql<{ source: string; campaign: string; content: string; total: number; abriu: number; oferta: number; clicou: number }[]>`
+    select
+      coalesce(nullif(r.utm_source, ''), case when r.source = 'pagina' then '(direto)' else '(leadlovers)' end) as source,
+      r.utm_campaign as campaign, r.utm_content as content,
+      count(*)::int as total,
+      count(*) filter (where exists(select 1 from events e where e.registration_id = r.id and e.kind = 'abriu'))::int as abriu,
+      count(*) filter (where exists(select 1 from events e where e.registration_id = r.id and e.kind = 'oferta'))::int as oferta,
+      count(*) filter (where exists(select 1 from events e where e.registration_id = r.id and e.kind = 'clicou'))::int as clicou
+    from registrations r
+    where r.webinar_id = ${webinarId} and r.active
+      and (${from}::timestamptz is null or r.registered_at >= ${from})
+      and (${to}::timestamptz is null or r.registered_at <= ${to})
+    group by 1, 2, 3
+    order by total desc
+    limit 200`;
 }

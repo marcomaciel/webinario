@@ -29,3 +29,24 @@ test("código pessoal", () => {
   assert.ok(!/[01ilo]/.test(c));
   assert.ok(!isValidCode("a'; drop"));
 });
+
+import { normalizePhone, splitBrPhone } from "../src/lib/phone.ts";
+import { checkFormToken, formToken } from "../src/lib/formtoken.ts";
+
+test("WhatsApp normalizado com DDI", () => {
+  assert.equal(normalizePhone("(11) 98888-7777"), "5511988887777");
+  assert.equal(normalizePhone("+55 21 97777-6666"), "5521977776666");
+  assert.equal(normalizePhone("1133334444"), "551133334444");
+  assert.equal(normalizePhone("+351 912 345 678"), "351912345678");
+  assert.equal(normalizePhone("123"), null);
+  assert.equal(normalizePhone("11 88888-7777"), null); // celular com 9 dígitos começa com 9
+  assert.deepEqual(splitBrPhone("5511988887777"), { ac: "11", number: "988887777" });
+});
+
+test("carimbo do formulário", () => {
+  const t = formToken(Date.now() - 5000);
+  assert.equal(checkFormToken(t), "ok");
+  assert.equal(checkFormToken(formToken()), "rapido");
+  assert.equal(checkFormToken(t.replace(/.$/, (c) => (c === "a" ? "b" : "a"))), "invalido");
+  assert.equal(checkFormToken("lixo"), "invalido");
+});

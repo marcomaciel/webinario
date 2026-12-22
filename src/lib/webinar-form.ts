@@ -7,7 +7,7 @@ export type WebinarFormValues = Record<string, string>;
 
 export type WebinarData = Omit<Webinar, "id" | "createdAt" | "updatedAt">;
 
-const BOOL_FIELDS = ["revealSalesAtOffer", "replayShowOffer"] as const;
+const BOOL_FIELDS = ["revealSalesAtOffer", "replayShowOffer", "remindersEnabled"] as const;
 
 export function embedFor(account: string, player: string): string {
   if (!account || !player) return "";
@@ -74,7 +74,58 @@ export function valuesFromWebinar(w?: Partial<Webinar>): WebinarFormValues {
     accessUntil: toLocalInput(x.accessUntil ?? null),
     notOpenedHours: String(x.notOpenedHours ?? 24),
     expiredRedirectUrl: x.expiredRedirectUrl ?? "",
+    offerDeadlineHours: String(x.offerDeadlineHours ?? 0),
+    normalPriceUrl: x.normalPriceUrl ?? "",
+    regSubtitle: x.regSubtitle ?? "",
+    regEmbed: embedFor(x.regVturbAccount ?? "", x.regVturbPlayer ?? ""),
+    learnItems: (x.learnItems ?? []).join("\n"),
+    regButtonLabel: x.regButtonLabel ?? "Quero assistir à aula",
+    consentText: x.consentText ?? "Aceito receber mensagens por e-mail e WhatsApp sobre esta aula.",
+    remindersEnabled: x.remindersEnabled === false ? "" : "on",
+    presenterName: x.presenterName ?? "",
+    presenterBio: x.presenterBio ?? "",
+    presenterPhotoUrl: x.presenterPhotoUrl ?? "",
+    offerBullets: (x.offerBullets ?? []).join("\n"),
+    bonuses: (x.bonuses ?? []).map((b) => joinParts([b.title, b.text])).join("\n"),
+    guaranteeText: x.guaranteeText ?? "",
+    testimonials: (x.testimonials ?? []).map((t) => joinParts([t.name, t.text, t.photoUrl])).join("\n"),
+    faq: (x.faq ?? []).map((f) => joinParts([f.q, f.a])).join("\n"),
+    logoUrl: x.logoUrl ?? "",
+    colorPrimary: x.colorPrimary ?? "#6b3fa0",
+    colorAccent: x.colorAccent ?? "#e8a33d",
+    colorBackground: x.colorBackground ?? "#faf8f5",
+    fontFamily: x.fontFamily ?? "system",
+    llMachineCode: x.llMachineCode ?? "",
+    llSequenceCode: x.llSequenceCode ?? "",
+    llLevelCode: x.llLevelCode ?? "",
   };
+}
+
+/** Fontes oferecidas no painel. "system" não carrega nada de fora. */
+export const FONTS: Record<string, { label: string; css: string; google?: string }> = {
+  system: { label: "Do sistema", css: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
+  montserrat: { label: "Montserrat", css: "'Montserrat', sans-serif", google: "Montserrat:wght@400;600;700" },
+  poppins: { label: "Poppins", css: "'Poppins', sans-serif", google: "Poppins:wght@400;600;700" },
+  nunito: { label: "Nunito", css: "'Nunito', sans-serif", google: "Nunito:wght@400;600;700" },
+  lora: { label: "Lora (serifada)", css: "'Lora', serif", google: "Lora:wght@400;600;700" },
+  playfair: { label: "Playfair Display (serifada)", css: "'Playfair Display', serif", google: "Playfair+Display:wght@400;600;700" },
+};
+
+function joinParts(parts: string[]): string {
+  const p = [...parts];
+  while (p.length && !p[p.length - 1]) p.pop();
+  return p.join(" | ");
+}
+
+function lines(v: string): string[] {
+  return v
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+}
+
+function splitLine(l: string): string[] {
+  return l.split("|").map((p) => p.trim());
 }
 
 export function valuesFromForm(fd: FormData): WebinarFormValues {
@@ -144,6 +195,41 @@ export function parseWebinar(v: WebinarFormValues): { data?: WebinarData; errors
   const coverUrl = v.coverUrl.trim();
   if (coverUrl && !isHttpsUrl(coverUrl)) e.coverUrl = "Precisa começar com https://";
 
+  const offerDeadlineHours = int("offerDeadlineHours");
+  const normalPriceUrl = v.normalPriceUrl.trim();
+  if (normalPriceUrl && !isHttpsUrl(normalPriceUrl)) e.normalPriceUrl = "Precisa começar com https://";
+  if (offerDeadlineHours > 0 && !normalPriceUrl) e.normalPriceUrl = "Com prazo na oferta, informe o link do preço normal.";
+
+  const reg = v.regEmbed.trim() ? parseVturbEmbed(v.regEmbed) : null;
+  if (v.regEmbed.trim() && !reg) e.regEmbed = "Não reconheci o embed do VTurb do vídeo de apresentação.";
+
+  for (const k of ["logoUrl", "presenterPhotoUrl"]) {
+    if (v[k].trim() && !isHttpsUrl(v[k].trim())) e[k] = "Precisa começar com https://";
+  }
+  for (const k of ["colorPrimary", "colorAccent", "colorBackground"]) {
+    if (!/^#[0-9a-f]{6}$/i.test(v[k].trim())) e[k] = "Cor no formato #RRGGBB.";
+  }
+  const fontFamily = v.fontFamily in FONTS ? v.fontFamily : "system";
+  for (const k of ["llMachineCode", "llSequenceCode", "llLevelCode"]) {
+    if (v[k].trim() && !/^\d+$/.test(v[k].trim())) e[k] = "Só números (o código aparece na Leadlovers).";
+  }
+
+  const bonuses = lines(v.bonuses).map((l) => {
+    const [title, ...rest] = splitLine(l);
+    return { title, text: rest.join(" | ") };
+  });
+  const testimonials = lines(v.testimonials).map((l) => {
+    const [name, text = "", photoUrl = ""] = splitLine(l);
+    return { name, text, photoUrl };
+  });
+  if (testimonials.some((t) => !t.text)) e.testimonials = "Use uma linha por depoimento: Nome | texto | foto (opcional).";
+  if (testimonials.some((t) => t.photoUrl && !isHttpsUrl(t.photoUrl))) e.testimonials = "A foto do depoimento precisa começar com https://";
+  const faq = lines(v.faq).map((l) => {
+    const [q, ...rest] = splitLine(l);
+    return { q, a: rest.join(" | ") };
+  });
+  if (faq.some((f) => !f.a)) e.faq = "Use uma linha por pergunta: Pergunta | resposta.";
+
   if (status === "ativo") {
     if (!lesson) e.lessonEmbed ??= "Para ativar, cole o embed do vídeo da aula.";
     if (!duration) e.lessonDuration ??= "Para ativar, informe a duração do vídeo.";
@@ -183,6 +269,31 @@ export function parseWebinar(v: WebinarFormValues): { data?: WebinarData; errors
       accessUntil,
       notOpenedHours,
       expiredRedirectUrl,
+      offerDeadlineHours,
+      normalPriceUrl,
+      regSubtitle: v.regSubtitle.trim(),
+      regVturbAccount: reg?.account ?? "",
+      regVturbPlayer: reg?.player ?? "",
+      learnItems: lines(v.learnItems),
+      regButtonLabel: v.regButtonLabel.trim() || "Quero assistir à aula",
+      consentText: v.consentText.trim() || "Aceito receber mensagens por e-mail e WhatsApp sobre esta aula.",
+      remindersEnabled: !!v.remindersEnabled,
+      presenterName: v.presenterName.trim(),
+      presenterBio: v.presenterBio.trim(),
+      presenterPhotoUrl: v.presenterPhotoUrl.trim(),
+      offerBullets: lines(v.offerBullets),
+      bonuses,
+      guaranteeText: v.guaranteeText.trim(),
+      testimonials,
+      faq,
+      logoUrl: v.logoUrl.trim(),
+      colorPrimary: v.colorPrimary.trim().toLowerCase(),
+      colorAccent: v.colorAccent.trim().toLowerCase(),
+      colorBackground: v.colorBackground.trim().toLowerCase(),
+      fontFamily,
+      llMachineCode: v.llMachineCode.trim(),
+      llSequenceCode: v.llSequenceCode.trim(),
+      llLevelCode: v.llLevelCode.trim(),
     },
   };
 }

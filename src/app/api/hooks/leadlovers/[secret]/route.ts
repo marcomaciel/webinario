@@ -1,7 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { raiseAlert } from "@/lib/alerts";
-import { isEmail, register, webinarBySlug } from "@/lib/registration";
+import { normalizePhone } from "@/lib/phone";
+import { isEmail, pickUtm, register, webinarBySlug } from "@/lib/registration";
 import { appUrl } from "@/lib/settings";
 import { isValidSlug } from "@/lib/slug";
 
@@ -65,10 +66,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sec
   if (w.status !== "ativo") return reject(`webinário "${slug}" não está ativo`);
   if (!isEmail(email)) return reject("e-mail ausente ou inválido");
 
+  const rawPhone = pick(data, ["telefone", "phone", "whatsapp", "celular", "fone"]);
   const { registration, created } = await register(w, {
     email,
     name: pick(data, ["nome", "name", "nome_completo", "fullname"]),
-    phone: pick(data, ["telefone", "phone", "whatsapp", "celular", "fone"]),
+    phone: normalizePhone(rawPhone) ?? rawPhone,
+    source: "leadlovers",
+    utm: pickUtm((k) => pick(data, [k])),
   });
   return NextResponse.json({
     ok: true,

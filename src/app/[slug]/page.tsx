@@ -1,6 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { EmailForm, LessonView, Notice } from "@/components/LessonView";
+import { LessonView, Notice } from "@/components/LessonView";
+import { RegistrationView } from "@/components/public/RegistrationView";
+import { Shell } from "@/components/public/Shell";
+import { EmailForm } from "@/components/LessonView";
 import { resolveAccess } from "@/lib/lesson-access";
 import { webinarBySlug } from "@/lib/registration";
 import { isValidSlug } from "@/lib/slug";
@@ -9,10 +12,17 @@ export const dynamic = "force-dynamic";
 
 type P = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
+/** Título e imagem ao compartilhar o link (WhatsApp, redes). */
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params;
   const w = isValidSlug(slug) ? await webinarBySlug(slug) : null;
-  return w ? { title: w.title, description: w.description || undefined } : {};
+  if (!w) return {};
+  const description = w.regSubtitle || w.description || undefined;
+  return {
+    title: w.title,
+    description,
+    openGraph: { title: w.title, description, images: w.coverUrl ? [{ url: w.coverUrl }] : undefined, type: "website" },
+  };
 }
 
 export default async function LessonPage({ params, searchParams }: P) {
@@ -27,13 +37,25 @@ export default async function LessonPage({ params, searchParams }: P) {
     return <Notice title="Esta aula foi encerrada" />;
   }
 
+  // sem código: é a página de inscrição (endereço dos anúncios)
+  if (!sp.id) {
+    const utm = Object.fromEntries(
+      Object.entries(sp).filter(([k, v]) => k.startsWith("utm_") && typeof v === "string").map(([k, v]) => [k, String(v).slice(0, 200)]),
+    );
+    return <RegistrationView w={w} utm={utm} />;
+  }
+
   const access = await resolveAccess(w, sp.id, "aula");
   if (access.kind === "ask-email") {
-    return <EmailForm slug={w.slug} message={sp.nao ? "Não encontramos inscrição com esse e-mail." : access.message} />;
+    return (
+      <Shell w={w}>
+        <EmailForm slug={w.slug} message={access.message} />
+      </Shell>
+    );
   }
   if (access.kind === "expired") {
     if (w.expiredRedirectUrl) redirect(w.expiredRedirectUrl);
     return <Notice title="O prazo para assistir esta aula terminou" />;
   }
-  return <LessonView webinar={w} mode="aula" code={access.registration.r.code} />;
+  return <LessonView webinar={w} mode="aula" registration={access.registration.r} />;
 }

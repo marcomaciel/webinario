@@ -4,7 +4,7 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { hash } from "@node-rs/argon2";
 import { db, schema } from "@/db";
 import { raiseAlert, errorText } from "@/lib/alerts";
-import { checkQueueStalled, processDueJobs, tagNotOpened } from "@/lib/jobs";
+import { checkQueueStalled, processDueJobs, sendReminders, tagNotOpened } from "@/lib/jobs";
 
 const g = globalThis as unknown as { __wbBooted?: boolean };
 
@@ -26,6 +26,7 @@ export async function boot() {
     // processa em rajadas enquanto houver trabalho
     while ((await processDueJobs()) > 0) {}
   });
+  loop("lembretes", 30_000, sendReminders);
   loop("nao-abriu", 5 * 60_000, tagNotOpened);
   loop("fila-parada", 5 * 60_000, checkQueueStalled);
   console.log("[boot] migrações aplicadas, worker iniciado");
