@@ -214,14 +214,8 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
             rows={4}
           />
           <F name="lessonDuration" label="Duração do vídeo (mm:ss)" placeholder="42:30" />
-          <F name="offerAt" label="Minuto da oferta (mm:ss)" hint="Igual ao início do botão no VTurb. Marca 'chegou na oferta'." placeholder="35:10" />
+          <F name="offerAt" label="Minuto da oferta (mm:ss)" hint="A partir daqui aparecem a oferta e o botão de compra, e a pessoa ganha a tag 'chegou na oferta'." placeholder="35:10" />
           <F name="percentMarks" label="Marcos de % que viram tag" hint="Ex.: 25, 50, 75, 100" />
-          <T
-            name="lessonSalesHtml"
-            label="Mini página de venda abaixo do vídeo (HTML)"
-            hint="Depoimentos, bullets, garantia. Scripts e iframes são removidos. O botão de compra da aula é o do VTurb."
-          />
-          <C name="revealSalesAtOffer" label="Mostrar a mini página só a partir do minuto da oferta" />
         </div>
       </fieldset>
 
@@ -239,15 +233,29 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
       </fieldset>
 
       <fieldset>
-        <legend>Blocos de venda (aparecem abaixo do vídeo)</legend>
-        <p className="hint" style={{ marginTop: 0 }}>Use o caractere | para separar as partes de cada linha.</p>
+        <legend>Blocos de venda (abaixo do vídeo da aula)</legend>
+        <p className="hint" style={{ marginTop: 0 }}>
+          Só na aula e no replay; a página de inscrição não mostra nada disso. Campo vazio não aparece. Use o caractere | para
+          separar as partes de cada linha.
+        </p>
         <div className="grid">
+          <C name="revealSalesAtOffer" label="Mostrar os blocos só a partir do minuto da oferta (vale para todos os blocos e o HTML)" />
           <T name="offerBullets" label="O que a pessoa recebe (um item por linha)" rows={5} />
           <T name="bonuses" label="Bônus (Título | descrição, um por linha)" rows={4} />
           <T name="guaranteeText" label="Garantia" rows={2} />
-          <T name="testimonials" label="Depoimentos (Nome | depoimento | foto https opcional, um por linha)" hint="Aparecem também na página de inscrição." rows={5} />
-          <T name="faq" label="Perguntas frequentes (Pergunta | resposta, uma por linha)" hint="Aparecem também na página de inscrição." rows={5} />
+          <T name="testimonials" label="Depoimentos (Nome | depoimento | foto https opcional, um por linha)" rows={5} />
+          <T name="faq" label="Perguntas frequentes (Pergunta | resposta, uma por linha)" rows={5} />
         </div>
+        <details style={{ marginTop: 12 }} open={!!v.lessonSalesHtml}>
+          <summary>Avançado: HTML próprio</summary>
+          <div className="grid" style={{ marginTop: 8 }}>
+            <T
+              name="lessonSalesHtml"
+              label="HTML abaixo dos blocos"
+              hint="Só para o que os blocos não fazem (tabela, imagens no meio do texto). Scripts, iframes e estilos são removidos. Se usar os blocos, deixe vazio para não repetir conteúdo."
+            />
+          </div>
+        </details>
       </fieldset>
 
       <fieldset>

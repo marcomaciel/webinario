@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Webinar } from "@/db/schema";
 import { formToken } from "@/lib/formtoken";
-import { Faq, LearnList, Presenter, Testimonials } from "./Blocks";
+import { LearnList, Presenter } from "./Blocks";
 import { Shell } from "./Shell";
 import { SignupForm } from "./SignupForm";
 import { PlayerEmbed } from "./PlayerEmbed";
@@ -59,8 +59,6 @@ export function RegistrationView({ w, utm, preview, notice }: { w: Webinar; utm:
         </section>
         {hasMedia && <LearnList w={w} />}
         {hasMedia && <Presenter w={w} />}
-        <Testimonials w={w} />
-        <Faq w={w} />
       </main>
     </Shell>
   );
