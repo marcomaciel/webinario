@@ -183,3 +183,5 @@ details.faq p { margin: 10px 0 0; color: var(--ink-2); }
 .btn-wa:hover { background: #f1fcf5; }
 .sales-cta { max-width: 480px; margin: 40px auto 0; }
 .sales-cta .cta { margin-top: 0; }
+.preview-switch { display:inline-flex; gap:6px; margin-left: 10px; }
+.preview-switch button { font: inherit; font-size: .85rem; padding: 3px 10px; border-radius: 999px; border: 1px solid #c9a227; background:#fff; color:#3d3200; cursor:pointer; width:auto; }

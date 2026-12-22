@@ -45,7 +45,18 @@ export function LessonView({ webinar: w, mode, registration: r, preview }: Props
 
   return (
     <Shell w={w}>
-      {preview && <div className="preview-bar">Pré-visualização ({mode}): nada é gravado nem enviado à Leadlovers.</div>}
+      {preview && (
+        <div className="preview-bar">
+          Pré-visualização ({mode}): nada é gravado nem enviado à Leadlovers.
+          {!isReplay && !offerFromStart && (
+            <span className="preview-switch">
+              <button type="button" data-wb-preview="inicio">Início da aula</button>
+              <button type="button" data-wb-preview="oferta">Na hora da oferta</button>
+            </span>
+          )}
+          {!isReplay && offerFromStart && <> Minuto da oferta em 0:00: a oferta aparece desde o início.</>}
+        </div>
+      )}
       <main className="pub-main lesson">
         <header className="lesson-head">
           <span className="kicker">{isReplay ? "Replay da aula" : "Sua aula"}</span>
@@ -93,6 +104,8 @@ export function LessonView({ webinar: w, mode, registration: r, preview }: Props
           data-duration={isReplay ? 0 : w.lessonDurationSeconds}
           data-offer={isReplay ? 0 : w.offerSecond}
           data-marks={isReplay ? "" : w.percentMarks.join(",")}
+          data-offer-from-start={offerFromStart ? "1" : ""}
+          data-hide-sales={hideSales ? "1" : ""}
         />
         <div id="wb-sales" hidden={hideSales} suppressHydrationWarning>
           <SalesBlocks w={w} />

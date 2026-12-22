@@ -67,7 +67,26 @@
     countdownTimer = setInterval(paint, 1000);
   }
   if (offerCard && !offerCard.hidden) startCountdown();
-  try { if (localStorage.getItem(revealKey)) reveal(); } catch (e) {}
+  // quem já chegou na oferta e volta à aula vê a oferta aberta. Na pré-visualização, não: começa sempre como quem entra.
+  if (!preview) {
+    try { if (localStorage.getItem(revealKey)) reveal(); } catch (e) {}
+  }
+
+  // Pré-visualização: botões da barra amarela alternam entre o início da aula e a hora da oferta.
+  var holdUntilBelowOffer = false;
+  function backToStart() {
+    if (offerCard && d.offerFromStart !== "1") offerCard.hidden = true;
+    if (sideDefault && offerCard && offerCard.hidden) sideDefault.hidden = false;
+    if (sales && d.hideSales === "1") sales.hidden = true;
+    holdUntilBelowOffer = true; // se o vídeo já passou da oferta, só reabre quando voltar a passar por ela
+  }
+  if (preview) {
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-wb-preview]");
+      if (!b) return;
+      if (b.getAttribute("data-wb-preview") === "oferta") { holdUntilBelowOffer = false; reveal(); } else backToStart();
+    });
+  }
 
   // abriu (feito no navegador para não contar robôs de pré-visualização de link do WhatsApp)
   send(mode === "replay" ? "replay-abriu" : "abriu");
@@ -120,9 +139,12 @@
         }
       }
     }
-    if (offer > 0 && t >= offer) {
+    if (offer > 0 && t < offer) holdUntilBelowOffer = false;
+    if (offer > 0 && t >= offer && !holdUntilBelowOffer) {
       reveal();
-      try { localStorage.setItem(revealKey, "1"); } catch (e) {}
+      if (!preview) {
+        try { localStorage.setItem(revealKey, "1"); } catch (e) {}
+      }
       send("oferta");
     }
   }
