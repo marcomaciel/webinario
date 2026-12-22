@@ -62,7 +62,9 @@ export async function signup(prev: SignupState, fd: FormData): Promise<SignupSta
     name: fields.nome.slice(0, 120),
     phone,
     source: "pagina",
-    consent: !!fd.get("consent"), // aviso no WhatsApp é opcional; o e-mail vai para todos
+    // "aviso": a frase junto do botão vale como aceite de todos; "caixa": só quem marcou. O e-mail vai para todos.
+    consent: w.consentMode === "caixa" ? !!fd.get("consent") : true,
+    consentText: w.consentMode === "caixa" ? w.consentText : w.noticeText,
     reminderAt,
     utm: pickUtm((k) => get(k)),
   });

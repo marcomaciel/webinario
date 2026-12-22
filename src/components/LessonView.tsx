@@ -3,7 +3,6 @@ import { cleanSalesHtml } from "@/lib/sanitize";
 import { offerDeadline, offerExpired } from "@/lib/offer";
 import { Faq, Presenter, SalesBlocks, Testimonials } from "./public/Blocks";
 import { PlayerEmbed } from "./public/PlayerEmbed";
-import { QuestionBox } from "./public/QuestionBox";
 import { Shell } from "./public/Shell";
 
 type Props = {
@@ -11,6 +10,7 @@ type Props = {
   mode: "aula" | "replay";
   registration: Registration | null; // null = pré-visualização (não grava nada)
   preview?: boolean;
+  previewNote?: string;
 };
 
 /**
@@ -21,7 +21,7 @@ type Props = {
  * o painel lateral vira a oferta, sem cobrir o vídeo. Celular: tudo em coluna, oferta logo abaixo do vídeo.
  * O rastreamento fica em /tracker.js.
  */
-export function LessonView({ webinar: w, mode, registration: r, preview }: Props) {
+export function LessonView({ webinar: w, mode, registration: r, preview, previewNote }: Props) {
   const isReplay = mode === "replay";
   const account = isReplay && w.replayVturbPlayer ? w.replayVturbAccount : w.lessonVturbAccount;
   const player = isReplay && w.replayVturbPlayer ? w.replayVturbPlayer : w.lessonVturbPlayer;
@@ -32,10 +32,21 @@ export function LessonView({ webinar: w, mode, registration: r, preview }: Props
   const deadline = r ? offerDeadline(w, r) : null;
   const expired = r ? offerExpired(w, r) : false;
   const buyHref = r ? `/${w.slug}/comprar?id=${r.code}` : w.checkoutUrl;
+  // dúvida na hora da oferta: só com número de atendimento configurado
+  const helpHref = !w.supportWhatsapp
+    ? ""
+    : r
+      ? `/${w.slug}/duvida?id=${r.code}`
+      : `https://wa.me/${w.supportWhatsapp}?text=${encodeURIComponent(w.supportMessage || `Olá! Estou na aula "${w.title}" e tenho uma dúvida.`)}`;
+  const help = helpHref ? (
+    <a className="btn-wa" href={helpHref} target="_blank" rel="noopener">
+      {w.supportButtonLabel}
+    </a>
+  ) : null;
 
   return (
     <Shell w={w}>
-      {preview && <div className="preview-bar">Pré-visualização ({mode}): nada é gravado nem enviado à Leadlovers.</div>}
+      {preview && <div className="preview-bar">Pré-visualização ({mode}): nada é gravado nem enviado à Leadlovers.{previewNote && <> {previewNote}</>}</div>}
       <main className="pub-main lesson">
         <header className="lesson-head">
           <span className="kicker">{isReplay ? "Replay da aula" : "Sua aula"}</span>
@@ -65,6 +76,7 @@ export function LessonView({ webinar: w, mode, registration: r, preview }: Props
                 <a className="cta" href={buyHref} target="_blank" rel="noopener">
                   {w.buttonLabel}
                 </a>
+                {help}
               </div>
             )}
             <div id="wb-side-default" hidden={showOffer && offerFromStart} suppressHydrationWarning>
@@ -83,15 +95,17 @@ export function LessonView({ webinar: w, mode, registration: r, preview }: Props
           data-offer={isReplay ? 0 : w.offerSecond}
           data-marks={isReplay ? "" : w.percentMarks.join(",")}
         />
-        <QuestionBox slug={w.slug} code={r?.code ?? ""} mode={mode} preview={!!preview} />
         <div id="wb-sales" hidden={hideSales} suppressHydrationWarning>
           <SalesBlocks w={w} />
           {salesHtml && <section className="block" dangerouslySetInnerHTML={{ __html: salesHtml }} />}
           <Testimonials w={w} />
           {showOffer && (
-            <a className="cta" href={buyHref} target="_blank" rel="noopener">
-              {w.buttonLabel}
-            </a>
+            <div className="sales-cta">
+              <a className="cta" href={buyHref} target="_blank" rel="noopener">
+                {w.buttonLabel}
+              </a>
+              {help}
+            </div>
           )}
           <Faq w={w} />
         </div>

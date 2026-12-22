@@ -10,6 +10,8 @@ type Props = {
   token: string;
   utm: Record<string, string>;
   consentText: string;
+  consentMode: string;
+  noticeText: string;
   buttonLabel: string;
   remindersEnabled: boolean;
   reminderTimes: string[];
@@ -18,7 +20,7 @@ type Props = {
 
 type Option = Slot;
 
-export function SignupForm({ slug, token, utm, consentText, buttonLabel, remindersEnabled, reminderTimes, reminderOptions }: Props) {
+export function SignupForm({ slug, token, utm, consentText, consentMode, noticeText, buttonLabel, remindersEnabled, reminderTimes, reminderOptions }: Props) {
   const [state, action, pending] = useActionState<SignupState, FormData>(signup, { version: 0 });
   const [options, setOptions] = useState<Option[]>([]);
   const [when, setWhen] = useState("agora");
@@ -102,12 +104,15 @@ export function SignupForm({ slug, token, utm, consentText, buttonLabel, reminde
       )}
       <input type="hidden" name="when" value={when} />
 
-      <label className="consent">
-        <input type="checkbox" name="consent" /> {consentText}
-      </label>
+      {consentMode === "caixa" && (
+        <label className="consent">
+          <input type="checkbox" name="consent" /> {consentText}
+        </label>
+      )}
       <button type="submit" className="cta" disabled={pending || !!state.goTo}>
         {pending || state.goTo ? "Enviando..." : when === "agora" || !chosen ? buttonLabel : `Garantir minha aula de ${chosen.label}`}
       </button>
+      {consentMode !== "caixa" && <p className="consent-notice">{noticeText}</p>}
     </form>
   );
 }

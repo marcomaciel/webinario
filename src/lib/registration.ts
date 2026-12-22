@@ -15,6 +15,7 @@ export type RegisterInput = {
   phone?: string;
   source?: "leadlovers" | "pagina";
   consent?: boolean;
+  consentText?: string;
   reminderAt?: Date | null;
   utm?: Partial<Utm>;
 };
@@ -94,7 +95,7 @@ export async function register(webinar: Webinar, input: RegisterInput) {
         .update(schema.registrations)
         .set({
           ...(newReminder ? { reminderAt: input.reminderAt, reminderSentAt: null } : {}),
-          ...(newConsent ? { consentAt: input.consent ? new Date() : null } : {}),
+          ...(newConsent ? { consentAt: input.consent ? new Date() : null, consentText: input.consent ? (input.consentText ?? null) : null } : {}),
         })
         .where(eq(schema.registrations.id, last.id))
         .returning();
@@ -121,6 +122,7 @@ export async function register(webinar: Webinar, input: RegisterInput) {
             code: newCode(),
             source: input.source ?? "leadlovers",
             consentAt: input.consent ? new Date() : null,
+            consentText: input.consent ? (input.consentText ?? null) : null,
             reminderAt: input.reminderAt ?? null,
             ...utmColumns(input.utm),
           })

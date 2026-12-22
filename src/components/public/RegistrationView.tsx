@@ -36,12 +36,16 @@ export function RegistrationView({ w, utm, preview, notice }: { w: Webinar; utm:
           </div>
           <div className="hero-form card">
             <h2>Garanta seu acesso</h2>
-            <p className="form-lead">Preencha e libere seu acesso agora mesmo. O link da aula também vai para o seu e-mail.</p>
+            <p className="form-lead">
+              Preencha e libere seu acesso agora mesmo.{w.consentMode === "caixa" && " O link da aula também vai para o seu e-mail."}
+            </p>
             <SignupForm
               slug={w.slug}
               token={formToken()}
               utm={utm}
               consentText={w.consentText}
+              consentMode={w.consentMode}
+              noticeText={w.noticeText}
               buttonLabel={w.regButtonLabel}
               remindersEnabled={w.remindersEnabled}
               reminderTimes={w.reminderTimes}

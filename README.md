@@ -47,7 +47,7 @@ abrindo a versão local.
   aparelho e guardado em UTC; no horário escolhido o app aplica `{slug}-lembrete`. Proteções: campo-isca, tempo mínimo assinado, 5 envios por IP a cada 10 minutos, formato de e-mail e
   WhatsApp.
 - `/{slug}?id={código}`: aula. No computador, vídeo à esquerda e, no minuto da oferta, a oferta abre ao lado;
-  no celular, logo abaixo do vídeo. Abaixo: perguntas e blocos de venda.
+  no celular, logo abaixo do vídeo. Junto da oferta, botão de WhatsApp para dúvidas (se configurado). Abaixo: blocos de venda.
 - `/{slug}/confirmado?id=`: confirmação do lembrete, com Google Agenda e arquivo .ics.
 - `/{slug}/comprar?id=`: botão de compra. Registra `{slug}-clicou` e abre o checkout da Hotmart com nome, e-mail e
   telefone preenchidos e o código no `sck`. Depois do prazo da oferta, leva ao link do preço normal.
@@ -68,9 +68,12 @@ Vale ligar o "Continue Watching" do VTurb, para quem sai no meio retomar de onde
 4. Os outros marcos viram tags para os follow-ups: `{slug}-lembrete` (no horário que a pessoa escolheu: use para
    mandar o link no WhatsApp), `-abriu`, `-play`, `-25`, `-50`, `-75`, `-100`, `-oferta`, `-clicou`, `-perguntou`,
    `-nao-abriu` (depois do prazo configurado sem abrir, contado a partir do lembrete se houver) e `-replay-abriu`.
-   Aviso no WhatsApp é opcional na inscrição (caixa de aceite): só quem marca recebe `{slug}-whatsapp` (junto com
+   Aceite do WhatsApp por webinário: "aviso no formulário" (padrão; frase abaixo do botão, vale para todos os inscritos
+   pela página) ou "caixa para marcar" (só quem marca). Quem aceitou recebe `{slug}-aceita-whatsapp` (junto com
    `link-pronto`) e `{slug}-lembrete-whatsapp` (junto com `lembrete`). Ligue as automações de WhatsApp nessas duas tags
-   e as de e-mail em `link-pronto` e `lembrete`.
+   e as de e-mail em `link-pronto` e `lembrete`. Data e texto do aceite ficam gravados na inscrição.
+6. Botão "tirar dúvida no WhatsApp" junto da oferta: aparece se o webinário tiver número de atendimento; quem clica
+   ganha `{slug}-chamou-whatsapp`.
 5. Quem se inscreve pela nossa página é criado na Leadlovers na máquina, sequência e nível informados no cadastro do
    webinário, com nome e WhatsApp.
 
@@ -98,8 +101,6 @@ os que falharam.
   Para ativar, o sistema exige embed válido do VTurb, duração, link de checkout e minuto da oferta dentro do vídeo.
 - **Resultados**: funil por marco, tabela por origem (UTM: inscritos, abriram, chegaram na oferta, clicaram),
   filtro por período e marco (inclui "chegou na oferta e não clicou"), exportação CSV para venda ativa e recuperação.
-- **Perguntas**: o que as pessoas perguntaram, em que minuto, com link para o WhatsApp. Cada pergunta também chega
-  por e-mail (com SMTP configurado).
 - **Integrações**: fila de envios para a Leadlovers (5 tentativas com espera crescente, depois alerta).
 - **Alertas**: erros de página/API/rotina, HttpPost rejeitado, falha na Leadlovers, fila parada, player que não
   carregou. Alertas iguais em 1 hora são agrupados; com SMTP configurado, vão por e-mail.

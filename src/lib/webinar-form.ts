@@ -83,6 +83,11 @@ export function valuesFromWebinar(w?: Partial<Webinar>): WebinarFormValues {
     regButtonLabel: x.regButtonLabel ?? "Quero assistir agora",
     consentText: x.consentText ?? "Sim, quero ser avisado(a) no WhatsApp para não correr o risco de perder esta aula.",
     remindersEnabled: x.remindersEnabled === false ? "" : "on",
+    consentMode: x.consentMode ?? "aviso",
+    noticeText: x.noticeText ?? "Ao se inscrever, você aceita receber da Universidade Reiki o link e os avisos desta aula por WhatsApp e e-mail.",
+    supportWhatsapp: x.supportWhatsapp ?? "",
+    supportButtonLabel: x.supportButtonLabel ?? "Tirar dúvida no WhatsApp",
+    supportMessage: x.supportMessage ?? "",
     reminderTimes: (x.reminderTimes ?? ["20:00"])[0] ?? "20:00",
     reminderOptions: String(x.reminderOptions ?? 2),
     presenterName: x.presenterName ?? "",
@@ -229,6 +234,9 @@ export function parseWebinar(v: WebinarFormValues): { data?: WebinarData; errors
   for (const k of ["llMachineCode", "llSequenceCode", "llLevelCode"]) {
     if (v[k].trim() && !/^\d+$/.test(v[k].trim())) e[k] = "Só números (o código aparece na Leadlovers).";
   }
+  // WhatsApp de atendimento: com DDI, só dígitos (ex.: 5511999990000 ou 351912345678)
+  const supportWhatsapp = (v.supportWhatsapp ?? "").replace(/\D/g, "");
+  if (supportWhatsapp && (supportWhatsapp.length < 10 || supportWhatsapp.length > 15)) e.supportWhatsapp = "Número com DDI, ex.: 55 11 99999-0000.";
   // a Leadlovers exige os três juntos para criar o lead
   if (v.llMachineCode.trim() && !v.llSequenceCode.trim()) e.llSequenceCode = "Escolha a sequência da máquina.";
   if (v.llMachineCode.trim() && !v.llLevelCode.trim()) e.llLevelCode = "Escolha o nível.";
@@ -297,6 +305,11 @@ export function parseWebinar(v: WebinarFormValues): { data?: WebinarData; errors
       regButtonLabel: v.regButtonLabel.trim() || "Quero assistir agora",
       consentText: v.consentText.trim() || "Sim, quero ser avisado(a) no WhatsApp para não correr o risco de perder esta aula.",
       remindersEnabled: !!v.remindersEnabled,
+      consentMode: v.consentMode === "caixa" ? "caixa" : "aviso",
+      noticeText: (v.noticeText ?? "").trim() || "Ao se inscrever, você aceita receber da Universidade Reiki o link e os avisos desta aula por WhatsApp e e-mail.",
+      supportWhatsapp,
+      supportButtonLabel: (v.supportButtonLabel ?? "").trim() || "Tirar dúvida no WhatsApp",
+      supportMessage: (v.supportMessage ?? "").trim(),
       reminderTimes: reminderTimes.length ? reminderTimes : ["20:00"],
       reminderOptions: [1, 2, 3].includes(reminderOptions) ? reminderOptions : 2,
       presenterName: v.presenterName.trim(),

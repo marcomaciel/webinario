@@ -18,6 +18,7 @@ export const MARK_FILTERS: Record<string, string> = {
   "nao-oferta": "Abriu mas não chegou na oferta",
   "replay-abriu": "Abriu o replay",
   clicou: "Clicou em comprar",
+  "chamou-whatsapp": "Chamou no WhatsApp",
   "nao-clicou": "Chegou na oferta e não clicou",
   perguntou: "Fez pergunta",
 };
@@ -83,7 +84,7 @@ export async function leadRows(f: Filters, limit = 100_000): Promise<LeadRow[]> 
         or (${mark} = 'nao-clicou'
             and exists(select 1 from events e where e.registration_id = r.id and e.kind = 'oferta')
             and not exists(select 1 from events e where e.registration_id = r.id and e.kind = 'clicou'))
-        or (${mark} in ('abriu','play','oferta','replay-abriu','clicou','perguntou')
+        or (${mark} in ('abriu','play','oferta','replay-abriu','clicou','chamou-whatsapp','perguntou')
             and exists(select 1 from events e where e.registration_id = r.id and e.kind = ${mark}))
         or (${pct}::text is not null and exists(select 1 from events e where e.registration_id = r.id and e.kind = ${pct}))
       )

@@ -58,6 +58,13 @@ export const webinars = pgTable("webinars", {
   consentText: text("consent_text")
     .notNull()
     .default("Sim, quero ser avisado(a) no WhatsApp para não correr o risco de perder esta aula."),
+  // aceite do WhatsApp: "aviso" = frase junto do botão, vale para todos; "caixa" = caixa opcional para marcar
+  consentMode: text("consent_mode").notNull().default("aviso"),
+  noticeText: text("notice_text").notNull().default("Ao se inscrever, você aceita receber da Universidade Reiki o link e os avisos desta aula por WhatsApp e e-mail."),
+  // botão de WhatsApp para tirar dúvida na hora da oferta (sem número, não aparece)
+  supportWhatsapp: text("support_whatsapp").notNull().default(""),
+  supportButtonLabel: text("support_button_label").notNull().default("Tirar dúvida no WhatsApp"),
+  supportMessage: text("support_message").notNull().default(""),
   remindersEnabled: boolean("reminders_enabled").notNull().default(true),
   reminderTimes: jsonb("reminder_times").$type<string[]>().notNull().default(["20:00"]), // horários diários oferecidos na inscrição
   reminderOptions: integer("reminder_options").notNull().default(2), // quantos horários mostrar além de "Agora"
@@ -119,7 +126,8 @@ export const registrations = pgTable(
     maxPercent: integer("max_percent").notNull().default(0),
     notOpenedTagged: boolean("not_opened_tagged").notNull().default(false),
     source: text("source").notNull().default("leadlovers"), // leadlovers | pagina
-    consentAt: timestamp("consent_at", { withTimezone: true }),
+    consentAt: timestamp("consent_at", { withTimezone: true }), // aceitou WhatsApp (aviso ou caixa)
+    consentText: text("consent_text"), // texto que a pessoa viu ao aceitar
     reminderAt: timestamp("reminder_at", { withTimezone: true }), // em UTC; escolhido no fuso do aparelho
     reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
     offerReachedAt: timestamp("offer_reached_at", { withTimezone: true }),

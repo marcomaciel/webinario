@@ -57,6 +57,13 @@
       "when": 1797968302509,
       "tag": "0007_aceite_whatsapp",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797969058335,
+      "tag": "0008_whatsapp_aviso_duvida",
+      "breakpoints": true
     }
   ]
 }

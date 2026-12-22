@@ -76,3 +76,13 @@ test("WhatsApp com país", () => {
   assert.equal(composePhone("1", "(555) 123-4567"), "15551234567");
   assert.equal(composePhone("55", "123"), null);
 });
+
+test("depoimentos-modelo só na pré-visualização do admin", async () => {
+  const { readdirSync, readFileSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const files: string[] = [];
+  const walk = (d: string) => readdirSync(d).forEach((f) => { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(p); });
+  walk("src");
+  const importers = files.filter((f) => /\.(ts|tsx)$/.test(f) && readFileSync(f, "utf8").includes("preview-samples"));
+  assert.deepEqual(importers.map((f) => f.replace(/\\/g, "/")), ["src/app/admin/preview/[id]/page.tsx"]);
+});

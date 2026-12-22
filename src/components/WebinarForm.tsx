@@ -215,7 +215,23 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           <T name="regEmbed" label="Vídeo de apresentação do VTurb (opcional; vazio = imagem de capa)" rows={3} />
           <T name="learnItems" label="O que você vai aprender (um item por linha, de 3 a 5)" rows={5} />
           <F name="regButtonLabel" label="Texto do botão de inscrição" />
-          <T name="consentText" label="Texto da caixa de aviso no WhatsApp (opcional para a pessoa; o e-mail vai para todos)" rows={2} />
+          <S
+            name="consentMode"
+            label="Aceite do WhatsApp"
+            options={{ aviso: "Aviso no formulário (vale para todos os inscritos)", caixa: "Caixa para marcar (só quem marcar)" }}
+          />
+          <T
+            name="noticeText"
+            label="Texto do aviso (modo aviso, aparece abaixo do botão)"
+            hint={`Todos os inscritos pela página recebem a tag ${slug || "{slug}"}-aceita-whatsapp. A data e o texto ficam gravados na inscrição.`}
+            rows={2}
+          />
+          <T
+            name="consentText"
+            label="Texto da caixa (modo caixa)"
+            hint={`Só quem marcar recebe a tag ${slug || "{slug}"}-aceita-whatsapp (e ${slug || "{slug}"}-lembrete-whatsapp no horário escolhido). O e-mail vai para todos.`}
+            rows={2}
+          />
           <C name="remindersEnabled" label="Oferecer horários para assistir depois (além de assistir agora)" />
           <F name="reminderTimes" label="Horário diário (ex.: 20:00)" />
           <S name="reminderOptions" label="Quantos dias mostrar além de Agora" options={{ "1": "1", "2": "2", "3": "3" }} />
@@ -259,6 +275,14 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           <F name="hotmartProductCode" label="Código do produto na Hotmart" hint="Para a integração futura de compras." />
           <F name="buttonLabel" label="Texto do botão de compra" hint="Desligue o botão (CTA) no player do VTurb: o botão agora é o nosso, que registra quem clicou." />
           <T name="offerText" label="Texto da oferta (aparece junto do botão)" rows={2} />
+          <F
+            name="supportWhatsapp"
+            label="WhatsApp para tirar dúvida (com DDI)"
+            hint="Aparece um botão de WhatsApp junto da oferta, abaixo do botão de compra. Vazio = sem botão. Quem clica ganha a tag {slug}-chamou-whatsapp."
+            placeholder="55 11 99999-0000"
+          />
+          <F name="supportButtonLabel" label="Texto do botão de WhatsApp" />
+          <T name="supportMessage" label="Mensagem inicial no WhatsApp (vazio = padrão com o nome da aula)" rows={2} />
           <F name="offerDeadlineHours" label="Prazo da condição especial (horas após chegar na oferta, 0 = sem prazo)" type="number" min={0} />
           <F name="normalPriceUrl" label="Link do preço normal (depois do prazo)" />
         </div>
@@ -353,10 +377,10 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           <p className="hint">URL do HttpPost na automação de inscrição:</p>
           <code style={{ wordBreak: "break-all" }}>{hookUrl}?webinar={slug}</code>
           <p className="hint">
-            Tags aplicadas: {slug}-link-pronto (todos: boas-vindas por e-mail), {slug}-whatsapp (só quem marcou o aviso no
-            WhatsApp: boas-vindas no WhatsApp), {slug}-lembrete (todos, no horário escolhido: e-mail),{" "}
-            {slug}-lembrete-whatsapp (só quem marcou o aviso, no horário escolhido), {slug}-abriu, {slug}-play,{" "}
-            {slug}-25/50/75/100, {slug}-oferta, {slug}-clicou, {slug}-perguntou, {slug}-nao-abriu, {slug}-replay-abriu.
+            Tags aplicadas: {slug}-link-pronto (todos: boas-vindas por e-mail), {slug}-aceita-whatsapp (quem aceitou o
+            WhatsApp: boas-vindas no WhatsApp), {slug}-lembrete (todos, no horário escolhido: lembrete por e-mail),{" "}
+            {slug}-lembrete-whatsapp (quem aceitou, no horário escolhido: lembrete no WhatsApp), {slug}-abriu, {slug}-play,{" "}
+            {slug}-25/50/75/100, {slug}-oferta, {slug}-clicou, {slug}-chamou-whatsapp, {slug}-nao-abriu, {slug}-replay-abriu.
           </p>
         </fieldset>
       )}

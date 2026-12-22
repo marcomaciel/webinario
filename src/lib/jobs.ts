@@ -66,8 +66,8 @@ async function runJob(job: Job): Promise<void> {
         email: row.l.email,
         ...(row.r.source === "pagina" ? { name: row.l.name, phone: row.l.phone } : {}),
         dynamicFields: [{ id: fieldId, value: link }],
-        // {slug}-whatsapp só para quem marcou o aviso no WhatsApp; o e-mail sai para todos pela link-pronto
-        tags: [tagFor(row.w.slug, "link-pronto"), ...(row.r.consentAt ? [tagFor(row.w.slug, "whatsapp")] : [])],
+        // {slug}-aceita-whatsapp só para quem aceitou o WhatsApp; o e-mail sai para todos pela link-pronto
+        tags: [tagFor(row.w.slug, "link-pronto"), ...(row.r.consentAt ? [tagFor(row.w.slug, "aceita-whatsapp")] : [])],
       });
       return;
     }
