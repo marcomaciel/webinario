@@ -98,3 +98,38 @@ export async function removeTag(email: string, tagId: number) {
 export async function listDynamicFields() {
   return call("GET", "/DynamicFields");
 }
+
+export type LlOption = { code: string; name: string };
+
+const items = (data: unknown): Record<string, unknown>[] => {
+  const d = data as { Items?: unknown } | unknown[] | null;
+  const arr = Array.isArray(d) ? d : (d as { Items?: unknown })?.Items;
+  return Array.isArray(arr) ? (arr as Record<string, unknown>[]) : [];
+};
+
+/** Máquinas da conta (GET /Machines, paginado). */
+export async function listMachines(): Promise<LlOption[]> {
+  const out: LlOption[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const rows = items(await call("GET", "/Machines", { page: String(page), registers: "100" }));
+    out.push(...rows.map((m) => ({ code: String(m.MachineCode), name: String(m.MachineName ?? m.MachineCode) })));
+    if (rows.length < 100) break;
+  }
+  return out;
+}
+
+/** Sequências de e-mail de uma máquina (GET /EmailSequences). */
+export async function listSequences(machineCode: string): Promise<LlOption[]> {
+  return items(await call("GET", "/EmailSequences", { machineCode })).map((s) => ({
+    code: String(s.SequenceCode),
+    name: String(s.SequenceName ?? s.SequenceCode),
+  }));
+}
+
+/** Níveis (passos) de uma sequência (GET /Levels). O código do nível é o campo Sequence (1, 2, 3...). */
+export async function listLevels(machineCode: string, sequenceCode: string): Promise<LlOption[]> {
+  return items(await call("GET", "/Levels", { machineCode, sequenceCode })).map((l) => ({
+    code: String(l.Sequence),
+    name: `#${l.Sequence}${l.Subject ? ` - ${l.Subject}` : ""}`,
+  }));
+}

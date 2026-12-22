@@ -121,3 +121,22 @@ export async function toggleAnswered(fd: FormData) {
     .where(eq(schema.questions.id, id));
   revalidatePath("/admin/perguntas");
 }
+
+/** Listas da Leadlovers para escolher máquina, sequência e nível pelo nome no cadastro do webinário. */
+export async function loadLlOptions(
+  what: "machines" | "sequences" | "levels",
+  machine = "",
+  sequence = "",
+): Promise<{ items?: ll.LlOption[]; error?: string }> {
+  await requireAdmin();
+  const num = /^\d+$/;
+  try {
+    if (what === "machines") return { items: await ll.listMachines() };
+    if (!num.test(machine)) return { items: [] };
+    if (what === "sequences") return { items: await ll.listSequences(machine) };
+    if (!num.test(sequence)) return { items: [] };
+    return { items: await ll.listLevels(machine, sequence) };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message.replace(/token=[^&\s]+/g, "token=***") : String(err) };
+  }
+}

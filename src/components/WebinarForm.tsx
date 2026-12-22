@@ -2,6 +2,7 @@
 
 import { createContext, useActionState, useContext, useState } from "react";
 import { saveWebinar, type SaveState } from "@/app/admin/actions";
+import { LeadloversTarget } from "./LeadloversTarget";
 import { slugify } from "@/lib/slug";
 import { FONTS, type WebinarFormValues } from "@/lib/webinar-form";
 
@@ -308,11 +309,11 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
 
       <fieldset>
         <legend>Leadlovers: onde entra quem se inscreve pela nossa página</legend>
-        <div className="grid">
-          <F name="llMachineCode" label="Código da máquina" />
-          <F name="llSequenceCode" label="Código da sequência de e-mail" />
-          <F name="llLevelCode" label="Código do nível" />
-        </div>
+        <p className="hint" style={{ marginTop: 0 }}>
+          Lead novo entra nesta máquina, sequência e nível. Quem já existe na sua conta (aluno, comprador, lista) não é movido:
+          só recebe o link da aula e as tags.
+        </p>
+        <LeadloversTarget machine={v.llMachineCode ?? ""} sequence={v.llSequenceCode ?? ""} level={v.llLevelCode ?? ""} errors={err} />
       </fieldset>
 
       {id && (

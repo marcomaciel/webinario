@@ -229,6 +229,9 @@ export function parseWebinar(v: WebinarFormValues): { data?: WebinarData; errors
   for (const k of ["llMachineCode", "llSequenceCode", "llLevelCode"]) {
     if (v[k].trim() && !/^\d+$/.test(v[k].trim())) e[k] = "Só números (o código aparece na Leadlovers).";
   }
+  // a Leadlovers exige os três juntos para criar o lead
+  if (v.llMachineCode.trim() && !v.llSequenceCode.trim()) e.llSequenceCode = "Escolha a sequência da máquina.";
+  if (v.llMachineCode.trim() && !v.llLevelCode.trim()) e.llLevelCode = "Escolha o nível.";
 
   const bonuses = lines(v.bonuses).map((l) => {
     const [title, ...rest] = splitLine(l);
