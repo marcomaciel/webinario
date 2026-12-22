@@ -59,6 +59,8 @@ export const webinars = pgTable("webinars", {
     .notNull()
     .default("Aceito receber mensagens por e-mail e WhatsApp sobre esta aula."),
   remindersEnabled: boolean("reminders_enabled").notNull().default(true),
+  reminderTimes: jsonb("reminder_times").$type<string[]>().notNull().default(["20:00"]), // horários diários oferecidos na inscrição
+  reminderOptions: integer("reminder_options").notNull().default(2), // quantos horários mostrar além de "Agora"
 
   // Apresentadora
   presenterName: text("presenter_name").notNull().default(""),

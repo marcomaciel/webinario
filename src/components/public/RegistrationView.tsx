@@ -39,6 +39,8 @@ export function RegistrationView({ w, utm, preview }: { w: Webinar; utm: Record<
               consentText={w.consentText}
               buttonLabel={w.regButtonLabel}
               remindersEnabled={w.remindersEnabled}
+              reminderTimes={w.reminderTimes}
+              reminderOptions={w.reminderOptions}
             />
             <ul className="trust">
               <li>100% gratuito</li>

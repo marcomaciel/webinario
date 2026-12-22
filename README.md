@@ -41,8 +41,9 @@ abrindo a versão local.
 ## Páginas públicas
 
 - `/{slug}`: página de inscrição (endereço dos anúncios). Os `utm_*` do link ficam guardados na inscrição.
-  A pessoa escolhe assistir agora ou receber um lembrete em outro horário (calculado no fuso do aparelho e guardado
-  em UTC). Proteções: campo-isca, tempo mínimo assinado, 5 envios por IP a cada 10 minutos, formato de e-mail e
+  A pessoa escolhe "Agora" ou um dos próximos horários diários definidos no webinário (campo "Horários diários" e
+  quantos mostrar, de 1 a 3). Horário que começa em menos de 1 hora some e entra o seguinte. Calculado no fuso do
+  aparelho e guardado em UTC; no horário escolhido o app aplica `{slug}-lembrete`. Proteções: campo-isca, tempo mínimo assinado, 5 envios por IP a cada 10 minutos, formato de e-mail e
   WhatsApp.
 - `/{slug}?id={código}`: aula. No computador, vídeo à esquerda e, no minuto da oferta, a oferta abre ao lado;
   no celular, logo abaixo do vídeo. Abaixo: perguntas e blocos de venda.

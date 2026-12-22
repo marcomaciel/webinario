@@ -146,7 +146,14 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           <T name="learnItems" label="O que você vai aprender (um item por linha, de 3 a 5)" rows={5} />
           <F name="regButtonLabel" label="Texto do botão de inscrição" />
           <T name="consentText" label="Texto da autorização (consentimento)" rows={2} />
-          <C name="remindersEnabled" label="Oferecer lembrete em outro horário (além de assistir agora)" />
+          <C name="remindersEnabled" label="Oferecer horários para assistir depois (além de assistir agora)" />
+          <F name="reminderTimes" label="Horários diários (ex.: 20:00 ou 19:00, 20:30)" />
+          <S name="reminderOptions" label="Quantos horários mostrar além de Agora" options={{ "1": "1", "2": "2", "3": "3" }} />
+          <p className="hint" style={{ gridColumn: "1 / -1", margin: 0 }}>
+            A pessoa vê sempre "Agora" e os próximos horários a partir do momento em que abre a página, no fuso do aparelho
+            dela. Horário que começa em menos de 1 hora some e entra o seguinte (ex.: às 19h30 com horário 20:00, aparece
+            amanhã 20h).
+          </p>
         </div>
       </fieldset>
 

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { isValidSlug, slugify } from "../src/lib/slug.ts";
 import { parseVturbEmbed } from "../src/lib/vturb.ts";
 import { isValidCode, newCode } from "../src/lib/codes.ts";
+import { nextSlots, parseTime } from "../src/lib/slots.ts";
 
 const EMBED = `<vturb-smartplayer id="vid-6a11c692745d41ed7058c357" style="display: block; margin: 0 auto; width: 100%; "></vturb-smartplayer> <script type="text/javascript"> var s=document.createElement("script"); s.src="https://scripts.converteai.net/cddf086f-b911-45e1-9f27-40bc790eda73/players/6a11c692745d41ed7058c357/v4/player.js", s.async=!0,document.head.appendChild(s); </script>`;
 
@@ -49,4 +50,18 @@ test("carimbo do formulário", () => {
   assert.equal(checkFormToken(formToken()), "rapido");
   assert.equal(checkFormToken(t.replace(/.$/, (c) => (c === "a" ? "b" : "a"))), "invalido");
   assert.equal(checkFormToken("lixo"), "invalido");
+});
+
+test("horários da inscrição: próximos a partir de agora, pulando os que começam em menos de 1 hora", () => {
+  assert.equal(parseTime("20h"), "20:00");
+  assert.equal(parseTime("19h30"), "19:30");
+  assert.equal(parseTime("9:05"), "09:05");
+  assert.equal(parseTime("25:00"), null);
+  const at = (h: number, m = 0) => new Date(2026, 11, 22, h, m);
+  const labels = (now: Date, times: string[], n: number) => nextSlots(times, n, now).map((s) => s.label);
+  assert.deepEqual(labels(at(15), ["20:00"], 2), ["hoje às 20h", "amanhã às 20h"]);
+  assert.deepEqual(labels(at(19, 30), ["20:00"], 2), ["amanhã às 20h", "Qui às 20h"]);
+  assert.deepEqual(labels(at(18, 59), ["20:00"], 1), ["hoje às 20h"]);
+  assert.deepEqual(labels(at(10), ["19:00", "20:30"], 3), ["hoje às 19h", "hoje às 20h30", "amanhã às 19h"]);
+  assert.deepEqual(labels(at(19, 10), ["19:00", "20:30"], 2), ["hoje às 20h30", "amanhã às 19h"]);
 });

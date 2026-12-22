@@ -88,6 +88,9 @@ pre.small { white-space: pre-wrap; font-size: .75rem; max-height: 160px; overflo
 .when { border:0; padding:0; margin: 4px 0 0; }
 .when legend { font-weight: 700; font-size: .86rem; padding: 0; margin-bottom: 8px; color: var(--ink); }
 .slots { display:grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.slots[data-n="2"] { grid-template-columns: repeat(2, 1fr); }
+.slots[data-n="4"] { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 420px) { .slots[data-n="4"] { grid-template-columns: repeat(2, 1fr); } }
 .slot { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap: 2px; min-height: 72px;
   padding: 10px 6px; border: 1.5px solid var(--edge); border-radius: 14px; background:#fff; cursor:pointer; transition: border-color .15s, background .15s, box-shadow .15s; }
 .slot input { position:absolute; opacity:0; pointer-events:none; }

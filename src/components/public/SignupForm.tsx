@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { signup, type SignupState } from "@/app/[slug]/actions";
+import { nextSlots, type Slot } from "@/lib/slots";
 
 type Props = {
   slug: string;
@@ -10,37 +11,23 @@ type Props = {
   consentText: string;
   buttonLabel: string;
   remindersEnabled: boolean;
+  reminderTimes: string[];
+  reminderOptions: number;
 };
 
-type Option = { value: string; day: string; time: string; label: string };
+type Option = Slot;
 
-/**
- * No máximo três opções: agora, hoje às 20h (ou amanhã às 20h, se faltar menos de 30 min) e amanhã às 9h.
- * Calculadas no fuso do aparelho e enviadas em UTC (ISO).
- */
-function slotOptions(now = new Date()): Option[] {
-  const at = (days: number, h: number) => {
-    const d = new Date(now);
-    d.setDate(d.getDate() + days);
-    d.setHours(h, 0, 0, 0);
-    return d;
-  };
-  const hour = (d: Date) => `${d.getHours()}h`;
-  const slot = (d: Date, day: string): Option => ({ value: d.toISOString(), day, time: hour(d), label: `${day.toLowerCase()} às ${hour(d)}` });
-  const tonight = at(0, 20);
-  const evening = tonight.getTime() - now.getTime() > 30 * 60_000 ? slot(tonight, "Hoje") : slot(at(1, 20), "Amanhã");
-  return [{ value: "agora", day: "Assistir", time: "Agora", label: "agora" }, evening, slot(at(1, 9), "Amanhã")];
-}
-
-export function SignupForm({ slug, token, utm, consentText, buttonLabel, remindersEnabled }: Props) {
+export function SignupForm({ slug, token, utm, consentText, buttonLabel, remindersEnabled, reminderTimes, reminderOptions }: Props) {
   const [state, action, pending] = useActionState<SignupState, FormData>(signup, { version: 0 });
   const [options, setOptions] = useState<Option[]>([]);
   const [when, setWhen] = useState("agora");
   const f = state.fields ?? {};
 
   useEffect(() => {
-    if (remindersEnabled) setOptions(slotOptions());
-  }, [remindersEnabled]);
+    if (!remindersEnabled) return;
+    const later = nextSlots(reminderTimes, reminderOptions);
+    if (later.length) setOptions([{ value: "agora", day: "Assistir", time: "Agora", label: "agora" }, ...later]);
+  }, [remindersEnabled, reminderTimes, reminderOptions]);
 
   useEffect(() => {
     if (state.goTo) window.location.assign(state.goTo);
@@ -79,7 +66,7 @@ export function SignupForm({ slug, token, utm, consentText, buttonLabel, reminde
       {options.length > 0 && (
         <fieldset className="when">
           <legend>Quando você quer assistir?</legend>
-          <div className="slots">
+          <div className="slots" data-n={options.length}>
             {options.map((o) => (
               <label key={o.value} className={when === o.value ? "slot on" : "slot"}>
                 <input type="radio" name="whenChoice" checked={when === o.value} onChange={() => setWhen(o.value)} />

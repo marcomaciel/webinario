@@ -1,6 +1,7 @@
 import type { AccessMode, Webinar, WebinarStatus } from "@/db/schema";
 import { isValidSlug, slugify } from "./slug";
 import { parseVturbEmbed, playerScriptUrl } from "./vturb";
+import { parseTime } from "./slots";
 
 /** Valores do formulário como texto (o que vai nos inputs). */
 export type WebinarFormValues = Record<string, string>;
@@ -82,6 +83,8 @@ export function valuesFromWebinar(w?: Partial<Webinar>): WebinarFormValues {
     regButtonLabel: x.regButtonLabel ?? "Quero assistir à aula",
     consentText: x.consentText ?? "Aceito receber mensagens por e-mail e WhatsApp sobre esta aula.",
     remindersEnabled: x.remindersEnabled === false ? "" : "on",
+    reminderTimes: (x.reminderTimes ?? ["20:00"]).join(", "),
+    reminderOptions: String(x.reminderOptions ?? 2),
     presenterName: x.presenterName ?? "",
     presenterBio: x.presenterBio ?? "",
     presenterPhotoUrl: x.presenterPhotoUrl ?? "",
@@ -179,6 +182,14 @@ export function parseWebinar(v: WebinarFormValues): { data?: WebinarData; errors
     .map(Number);
   if (marks.some((n) => !Number.isInteger(n) || n < 1 || n > 100)) e.percentMarks = "Números de 1 a 100 separados por vírgula.";
   const percentMarks = [...new Set(marks)].sort((a, b) => a - b);
+
+  const timeParts = (v.reminderTimes ?? "").split(/[,;\s]+/).map((t) => t.trim()).filter(Boolean);
+  const reminderTimes = [...new Set(timeParts.map(parseTime))].filter((t): t is string => !!t).sort();
+  if (timeParts.some((t) => !parseTime(t))) e.reminderTimes = "Use horários como 20:00 ou 19h30, separados por vírgula.";
+  else if (v.remindersEnabled && !reminderTimes.length) e.reminderTimes = "Informe pelo menos um horário.";
+  else if (reminderTimes.length > 4) e.reminderTimes = "No máximo 4 horários.";
+  const reminderOptions = Number(v.reminderOptions ?? 2);
+  if (![1, 2, 3].includes(reminderOptions)) e.reminderOptions = "Escolha 1, 2 ou 3.";
 
   const int = (k: string, min = 0) => {
     const n = Number(v[k]);
@@ -284,6 +295,8 @@ export function parseWebinar(v: WebinarFormValues): { data?: WebinarData; errors
       regButtonLabel: v.regButtonLabel.trim() || "Quero assistir à aula",
       consentText: v.consentText.trim() || "Aceito receber mensagens por e-mail e WhatsApp sobre esta aula.",
       remindersEnabled: !!v.remindersEnabled,
+      reminderTimes: reminderTimes.length ? reminderTimes : ["20:00"],
+      reminderOptions: [1, 2, 3].includes(reminderOptions) ? reminderOptions : 2,
       presenterName: v.presenterName.trim(),
       presenterBio: v.presenterBio.trim(),
       presenterPhotoUrl: v.presenterPhotoUrl.trim(),
