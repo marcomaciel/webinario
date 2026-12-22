@@ -77,6 +77,32 @@ function Color({ name, label }: { name: string; label: string }) {
   );
 }
 
+/**
+ * Copia texto. navigator.clipboard só existe em HTTPS ou localhost; no teste local por
+ * http://aula...:3000 cai no método antigo (textarea + execCommand).
+ */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {}
+  ta.remove();
+  return ok;
+}
+
 /** Link com botão de copiar e de abrir. */
 function CopyLink({ label, url, hint }: { label: string; url: string; hint?: string }) {
   const [copied, setCopied] = useState(false);
@@ -88,7 +114,12 @@ function CopyLink({ label, url, hint }: { label: string; url: string; hint?: str
         <button
           type="button"
           className="secondary"
-          onClick={() => navigator.clipboard.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })}
+          onClick={async () => {
+            if (await copyText(url)) {
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1500);
+            }
+          }}
         >
           {copied ? "Copiado" : "Copiar"}
         </button>
