@@ -4,6 +4,7 @@ import { offerDeadline, offerExpired } from "@/lib/offer";
 import { Faq, Presenter, SalesBlocks, Testimonials } from "./public/Blocks";
 import { PlayerEmbed } from "./public/PlayerEmbed";
 import { Shell } from "./public/Shell";
+import { WaitingCountdown } from "./public/WaitingCountdown";
 
 type Props = {
   webinar: Webinar;
@@ -52,6 +53,7 @@ export function LessonView({ webinar: w, mode, registration: r, preview }: Props
             <span className="preview-switch">
               <button type="button" data-wb-preview="inicio">Início da aula</button>
               <button type="button" data-wb-preview="oferta">Na hora da oferta</button>
+              {w.remindersEnabled && w.waitingRoom && <a href={`/admin/preview/${w.id}?espera=1`}>Sala de espera</a>}
             </span>
           )}
           {!isReplay && offerFromStart && <> Minuto da oferta em 0:00: a oferta aparece desde o início.</>}
@@ -123,6 +125,42 @@ export function LessonView({ webinar: w, mode, registration: r, preview }: Props
         </div>
       </main>
       <script src="/tracker.js" defer />
+    </Shell>
+  );
+}
+
+/**
+ * Sala de espera: quem escolheu um horário e abriu o link antes dele. Sem player (nada carrega nem toca escondido)
+ * e sem /tracker.js (espiar a sala não conta como "abriu", então o lembrete continua saindo). No zero, abre a aula.
+ */
+export function WaitingView({ webinar: w, startsAt, startHref, preview }: { webinar: Webinar; startsAt: Date; startHref: string; preview?: boolean }) {
+  const cover = /^https:\/\/[^"'()\s\\]+$/.test(w.coverUrl ?? "") ? w.coverUrl : "";
+  return (
+    <Shell w={w}>
+      {preview && (
+        <div className="preview-bar">
+          Pré-visualização (sala de espera): contagem de teste de 1 minuto.
+          <span className="preview-switch">
+            <a href={startHref}>Início da aula</a>
+          </span>
+        </div>
+      )}
+      <main className="pub-main lesson">
+        <header className="lesson-head">
+          <span className="kicker">Sua aula</span>
+          <h1>{w.title}</h1>
+        </header>
+        <div className="lesson-grid">
+          <div className="lesson-video">
+            <div className="waiting" style={cover ? { backgroundImage: `linear-gradient(rgba(20,16,24,.72), rgba(20,16,24,.72)), url("${cover}")` } : undefined}>
+              <WaitingCountdown iso={startsAt.toISOString()} startHref={startHref} />
+            </div>
+          </div>
+          <aside className="lesson-side">
+            <Presenter w={w} compact />
+          </aside>
+        </div>
+      </main>
     </Shell>
   );
 }

@@ -44,7 +44,7 @@ abrindo a versão local.
   A pessoa escolhe "Agora" ou o horário diário do webinário nos próximos dias (campo "Horário diário" e quantos dias
   mostrar, de 1 a 3). WhatsApp com país (DDI pré-selecionado pelo fuso do aparelho; Brasil valida DDD e celular).
   Link da aula sem inscrição válida, e `/{slug}/entrar` com e-mail não inscrito, levam a esta página com um aviso. Horário que começa em menos de 1 hora some e entra o seguinte. Calculado no fuso do
-  aparelho e guardado em UTC; no horário escolhido o app aplica `{slug}-lembrete`. Proteções: campo-isca, tempo mínimo assinado, 5 envios por IP a cada 10 minutos, formato de e-mail e
+  aparelho e guardado em UTC; 10 minutos antes do horário escolhido o app aplica `{slug}-lembrete` (compensa atraso de e-mail e WhatsApp). Quem abre o link antes do horário vê a sala de espera (contagem até a hora, sem player; abre a aula sozinha no zero ou pelo link "Começar agora"); espiar a sala não conta como `abriu`. Liga e desliga por webinário. Proteções: campo-isca, tempo mínimo assinado, 5 envios por IP a cada 10 minutos, formato de e-mail e
   WhatsApp.
 - `/{slug}?id={código}`: aula. No computador, vídeo à esquerda e, no minuto da oferta, a oferta abre ao lado;
   no celular, logo abaixo do vídeo. Junto da oferta, botão de WhatsApp para dúvidas (se configurado). Abaixo: blocos de venda.
@@ -65,7 +65,7 @@ Vale ligar o "Continue Watching" do VTurb, para quem sai no meio retomar de onde
    (a URL pronta aparece na tela do webinário).
 3. O app grava o link pessoal no campo dinâmico e aplica a tag `{slug}-link-pronto`. É essa tag que dispara a
    mensagem de boas-vindas com o campo `link_aula`.
-4. Os outros marcos viram tags para os follow-ups: `{slug}-lembrete` (no horário que a pessoa escolheu: use para
+4. Os outros marcos viram tags para os follow-ups: `{slug}-lembrete` (10 minutos antes do horário que a pessoa escolheu: use para
    mandar o link no WhatsApp), `-abriu`, `-play`, `-25`, `-50`, `-75`, `-100`, `-oferta`, `-clicou`, `-perguntou`,
    `-nao-abriu` (depois do prazo configurado sem abrir, contado a partir do lembrete se houver) e `-replay-abriu`.
    Aceite do WhatsApp por webinário: "caixa já marcada" (padrão; quem não quiser desmarca) ou "só aviso no formulário"

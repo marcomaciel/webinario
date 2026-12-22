@@ -185,3 +185,11 @@ details.faq p { margin: 10px 0 0; color: var(--ink-2); }
 .sales-cta .cta { margin-top: 0; }
 .preview-switch { display:inline-flex; gap:6px; margin-left: 10px; }
 .preview-switch button { font: inherit; font-size: .85rem; padding: 3px 10px; border-radius: 999px; border: 1px solid #c9a227; background:#fff; color:#3d3200; cursor:pointer; width:auto; }
+.preview-switch a { font-size: .85rem; padding: 3px 10px; border-radius: 999px; border: 1px solid #c9a227; background:#fff; color:#3d3200; text-decoration:none; }
+.waiting { aspect-ratio: 16 / 9; border-radius: 18px; background: #18141c center / cover no-repeat; color:#fff; display:flex; align-items:center; justify-content:center; text-align:center; padding: 24px; }
+.waiting-box { max-width: 460px; }
+.waiting-label { margin:0; font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; opacity:.8; font-weight: 700; }
+.waiting-clock { margin: 6px 0 10px; font-family: var(--font-head, inherit); font-size: clamp(2.6rem, 8vw, 4.6rem); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+.waiting-when { margin: 0 0 18px; opacity: .85; font-size: .95rem; }
+.waiting a.waiting-start { color: #fff; opacity: .75; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; }
+.waiting a.waiting-start:hover { opacity: 1; }

@@ -229,10 +229,11 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           <T
             name="consentText"
             label="Texto da caixa (modo caixa, já vem marcada)"
-            hint={`Quem deixar marcada recebe a tag ${slug || "{slug}"}-aceita-whatsapp (e ${slug || "{slug}"}-lembrete-whatsapp no horário escolhido). O e-mail vai para todos.`}
+            hint={`Quem deixar marcada recebe a tag ${slug || "{slug}"}-aceita-whatsapp (e ${slug || "{slug}"}-lembrete-whatsapp 10 minutos antes do horário escolhido). O e-mail vai para todos.`}
             rows={2}
           />
           <C name="remindersEnabled" label="Oferecer horários para assistir depois (além de assistir agora)" />
+          <C name="waitingRoom" label="Sala de espera: quem abre o link antes do horário escolhido vê a contagem até a hora" />
           <F name="reminderTimes" label="Horário diário (ex.: 20:00)" />
           <S name="reminderOptions" label="Quantos dias mostrar além de Agora" options={{ "1": "1", "2": "2", "3": "3" }} />
           <p className="hint" style={{ gridColumn: "1 / -1", margin: 0 }}>
@@ -378,8 +379,8 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           <code style={{ wordBreak: "break-all" }}>{hookUrl}?webinar={slug}</code>
           <p className="hint">
             Tags aplicadas: {slug}-link-pronto (todos: boas-vindas por e-mail), {slug}-aceita-whatsapp (quem aceitou o
-            WhatsApp: boas-vindas no WhatsApp), {slug}-lembrete (todos, no horário escolhido: lembrete por e-mail),{" "}
-            {slug}-lembrete-whatsapp (quem aceitou, no horário escolhido: lembrete no WhatsApp), {slug}-abriu, {slug}-play,{" "}
+            WhatsApp: boas-vindas no WhatsApp), {slug}-lembrete (todos, 10 minutos antes do horário escolhido: lembrete por e-mail),{" "}
+            {slug}-lembrete-whatsapp (quem aceitou, junto com o lembrete: lembrete no WhatsApp), {slug}-abriu, {slug}-play,{" "}
             {slug}-25/50/75/100, {slug}-oferta, {slug}-clicou, {slug}-chamou-whatsapp, {slug}-nao-abriu, {slug}-replay-abriu.
           </p>
         </fieldset>

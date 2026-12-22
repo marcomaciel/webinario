@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { LessonView, Notice } from "@/components/LessonView";
+import { LessonView, Notice, WaitingView } from "@/components/LessonView";
 import { RegistrationView } from "@/components/public/RegistrationView";
 import { resolveAccess } from "@/lib/lesson-access";
 import { webinarBySlug } from "@/lib/registration";
@@ -56,5 +56,11 @@ export default async function LessonPage({ params, searchParams }: P) {
     if (w.expiredRedirectUrl) redirect(w.expiredRedirectUrl);
     return <Notice title="O prazo para assistir esta aula terminou" />;
   }
-  return <LessonView webinar={w} mode="aula" registration={access.registration.r} />;
+  const r = access.registration.r;
+  // sala de espera: escolheu um horário, abriu o link antes dele e ainda não começou a aula.
+  // "Começar agora" (agora=1) libera; quem já abriu a aula uma vez não volta para a espera.
+  if (w.waitingRoom && r.reminderAt && r.reminderAt.getTime() > Date.now() && !r.firstOpenAt && sp.agora !== "1") {
+    return <WaitingView webinar={w} startsAt={r.reminderAt} startHref={`/${w.slug}?id=${r.code}&agora=1`} />;
+  }
+  return <LessonView webinar={w} mode="aula" registration={r} />;
 }

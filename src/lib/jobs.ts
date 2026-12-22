@@ -158,7 +158,10 @@ export async function tagNotOpened(): Promise<void> {
   }
 }
 
-/** Lembrete no horário escolhido: {slug}-lembrete (e-mail, todos) e {slug}-lembrete-whatsapp (só quem aceitou). */
+/** Minutos de antecedência do lembrete: compensa atraso de e-mail e WhatsApp. A inscrição só oferece horários a 60+ minutos. */
+export const REMINDER_LEAD_MINUTES = 10;
+
+/** Lembrete antes do horário escolhido: {slug}-lembrete (e-mail, todos) e {slug}-lembrete-whatsapp (só quem aceitou). */
 export async function sendReminders(): Promise<void> {
   const rows = await db
     .select({ r: schema.registrations, l: schema.leads, w: schema.webinars })
@@ -169,13 +172,13 @@ export async function sendReminders(): Promise<void> {
       and(
         eq(schema.registrations.active, true),
         isNull(schema.registrations.reminderSentAt),
-        lte(schema.registrations.reminderAt, new Date()),
+        lte(schema.registrations.reminderAt, new Date(Date.now() + REMINDER_LEAD_MINUTES * 60_000)),
       ),
     )
     .limit(500);
   for (const { r, l, w } of rows) {
     await db.update(schema.registrations).set({ reminderSentAt: new Date() }).where(eq(schema.registrations.id, r.id));
-    // quem já abriu a aula antes do horário não precisa do lembrete
+    // quem já abriu a aula (a aula, não a sala de espera) não precisa do lembrete
     if (r.firstOpenAt) continue;
     await db.insert(schema.events).values({ registrationId: r.id, kind: "lembrete" }).onConflictDoNothing();
     await enqueue("ll.tag", { email: l.email, tag: tagFor(w.slug, "lembrete") });

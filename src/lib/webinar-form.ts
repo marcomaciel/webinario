@@ -8,7 +8,7 @@ export type WebinarFormValues = Record<string, string>;
 
 export type WebinarData = Omit<Webinar, "id" | "createdAt" | "updatedAt">;
 
-const BOOL_FIELDS = ["revealSalesAtOffer", "replayShowOffer", "remindersEnabled"] as const;
+const BOOL_FIELDS = ["revealSalesAtOffer", "replayShowOffer", "remindersEnabled", "waitingRoom"] as const;
 
 export function embedFor(account: string, player: string): string {
   if (!account || !player) return "";
@@ -83,6 +83,7 @@ export function valuesFromWebinar(w?: Partial<Webinar>): WebinarFormValues {
     regButtonLabel: x.regButtonLabel ?? "Quero assistir agora",
     consentText: x.consentText ?? "Sim, quero ser avisado(a) no WhatsApp para não correr o risco de perder esta aula.",
     remindersEnabled: x.remindersEnabled === false ? "" : "on",
+    waitingRoom: x.waitingRoom === false ? "" : "on",
     consentMode: x.consentMode ?? "caixa",
     noticeText: x.noticeText ?? "Ao se inscrever, você aceita receber da Universidade Reiki o link e os avisos desta aula por WhatsApp e e-mail.",
     supportWhatsapp: x.supportWhatsapp ?? "",
@@ -305,6 +306,7 @@ export function parseWebinar(v: WebinarFormValues): { data?: WebinarData; errors
       regButtonLabel: v.regButtonLabel.trim() || "Quero assistir agora",
       consentText: v.consentText.trim() || "Sim, quero ser avisado(a) no WhatsApp para não correr o risco de perder esta aula.",
       remindersEnabled: !!v.remindersEnabled,
+      waitingRoom: !!v.waitingRoom,
       consentMode: v.consentMode === "aviso" ? "aviso" : "caixa",
       noticeText: (v.noticeText ?? "").trim() || "Ao se inscrever, você aceita receber da Universidade Reiki o link e os avisos desta aula por WhatsApp e e-mail.",
       supportWhatsapp,

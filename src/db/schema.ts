@@ -66,6 +66,7 @@ export const webinars = pgTable("webinars", {
   supportButtonLabel: text("support_button_label").notNull().default("Tirar dúvida no WhatsApp"),
   supportMessage: text("support_message").notNull().default(""),
   remindersEnabled: boolean("reminders_enabled").notNull().default(true),
+  waitingRoom: boolean("waiting_room").notNull().default(true), // quem abre o link antes do horário escolhido vê a contagem
   reminderTimes: jsonb("reminder_times").$type<string[]>().notNull().default(["20:00"]), // horários diários oferecidos na inscrição
   reminderOptions: integer("reminder_options").notNull().default(2), // quantos horários mostrar além de "Agora"
 

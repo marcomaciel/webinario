@@ -71,6 +71,13 @@
       "when": 1797969482138,
       "tag": "0009_aceite_caixa_marcada",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797970539205,
+      "tag": "0010_sala_de_espera",
+      "breakpoints": true
     }
   ]
 }

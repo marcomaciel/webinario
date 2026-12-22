@@ -1,0 +1,1 @@
+ALTER TABLE "webinars" ADD COLUMN "waiting_room" boolean DEFAULT true NOT NULL;

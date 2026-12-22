@@ -99,7 +99,7 @@ export function SignupForm({ slug, token, utm, consentText, consentMode, noticeT
               </label>
             ))}
           </div>
-          {when !== "agora" && <p className="when-hint">Na hora marcada, enviamos o link para você. Reserve esse momento.</p>}
+          {when !== "agora" && <p className="when-hint">Enviamos o link 10 minutos antes do horário. Reserve esse momento.</p>}
         </fieldset>
       )}
       <input type="hidden" name="when" value={when} />
