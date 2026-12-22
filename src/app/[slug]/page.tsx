@@ -2,8 +2,6 @@ import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { LessonView, Notice } from "@/components/LessonView";
 import { RegistrationView } from "@/components/public/RegistrationView";
-import { Shell } from "@/components/public/Shell";
-import { EmailForm } from "@/components/LessonView";
 import { resolveAccess } from "@/lib/lesson-access";
 import { webinarBySlug } from "@/lib/registration";
 import { isValidSlug } from "@/lib/slug";
@@ -39,20 +37,21 @@ export default async function LessonPage({ params, searchParams }: P) {
 
   // sem código: é a página de inscrição (endereço dos anúncios)
   if (!sp.id) {
+    const notice =
+      sp.aviso === "link"
+        ? "Não encontramos sua inscrição nesta aula. Preencha abaixo para liberar seu acesso agora."
+        : sp.aviso === "email"
+          ? "Esse e-mail ainda não está inscrito nesta aula. Preencha abaixo para liberar seu acesso agora."
+          : undefined;
     const utm = Object.fromEntries(
       Object.entries(sp).filter(([k, v]) => k.startsWith("utm_") && typeof v === "string").map(([k, v]) => [k, String(v).slice(0, 200)]),
     );
-    return <RegistrationView w={w} utm={utm} />;
+    return <RegistrationView w={w} utm={utm} notice={notice} />;
   }
 
   const access = await resolveAccess(w, sp.id, "aula");
-  if (access.kind === "ask-email") {
-    return (
-      <Shell w={w}>
-        <EmailForm slug={w.slug} message={access.message} />
-      </Shell>
-    );
-  }
+  // link sem inscrição válida (código errado, cortado ou de outra pessoa): vai para a inscrição com aviso
+  if (access.kind === "ask-email") redirect(`/${w.slug}?aviso=link`);
   if (access.kind === "expired") {
     if (w.expiredRedirectUrl) redirect(w.expiredRedirectUrl);
     return <Notice title="O prazo para assistir esta aula terminou" />;

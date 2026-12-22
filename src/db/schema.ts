@@ -54,10 +54,10 @@ export const webinars = pgTable("webinars", {
   regVturbAccount: text("reg_vturb_account").notNull().default(""), // vídeo teaser opcional
   regVturbPlayer: text("reg_vturb_player").notNull().default(""),
   learnItems: jsonb("learn_items").$type<string[]>().notNull().default([]),
-  regButtonLabel: text("reg_button_label").notNull().default("Quero assistir à aula"),
+  regButtonLabel: text("reg_button_label").notNull().default("Quero assistir agora"),
   consentText: text("consent_text")
     .notNull()
-    .default("Aceito receber mensagens por e-mail e WhatsApp sobre esta aula."),
+    .default("Sim, quero ser avisado(a) no WhatsApp e no e-mail para não correr o risco de perder esta aula."),
   remindersEnabled: boolean("reminders_enabled").notNull().default(true),
   reminderTimes: jsonb("reminder_times").$type<string[]>().notNull().default(["20:00"]), // horários diários oferecidos na inscrição
   reminderOptions: integer("reminder_options").notNull().default(2), // quantos horários mostrar além de "Agora"

@@ -41,8 +41,9 @@ abrindo a versão local.
 ## Páginas públicas
 
 - `/{slug}`: página de inscrição (endereço dos anúncios). Os `utm_*` do link ficam guardados na inscrição.
-  A pessoa escolhe "Agora" ou um dos próximos horários diários definidos no webinário (campo "Horários diários" e
-  quantos mostrar, de 1 a 3). Horário que começa em menos de 1 hora some e entra o seguinte. Calculado no fuso do
+  A pessoa escolhe "Agora" ou o horário diário do webinário nos próximos dias (campo "Horário diário" e quantos dias
+  mostrar, de 1 a 3). WhatsApp com país (DDI pré-selecionado pelo fuso do aparelho; Brasil valida DDD e celular).
+  Link da aula sem inscrição válida, e `/{slug}/entrar` com e-mail não inscrito, levam a esta página com um aviso. Horário que começa em menos de 1 hora some e entra o seguinte. Calculado no fuso do
   aparelho e guardado em UTC; no horário escolhido o app aplica `{slug}-lembrete`. Proteções: campo-isca, tempo mínimo assinado, 5 envios por IP a cada 10 minutos, formato de e-mail e
   WhatsApp.
 - `/{slug}?id={código}`: aula. No computador, vídeo à esquerda e, no minuto da oferta, a oferta abre ao lado;

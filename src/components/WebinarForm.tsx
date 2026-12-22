@@ -76,6 +76,32 @@ function Color({ name, label }: { name: string; label: string }) {
   );
 }
 
+/** Link com botão de copiar e de abrir. */
+function CopyLink({ label, url, hint }: { label: string; url: string; hint?: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="copy-link">
+      <strong>{label}</strong>
+      <div className="row">
+        <code style={{ wordBreak: "break-all", flex: "1 1 320px" }}>{url}</code>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => navigator.clipboard.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })}
+        >
+          {copied ? "Copiado" : "Copiar"}
+        </button>
+        {!url.includes("*|") && (
+          <a className="btn secondary" href={url} target="_blank" rel="noopener">
+            Abrir
+          </a>
+        )}
+      </div>
+      {hint && <p className="hint" style={{ margin: "4px 0 0" }}>{hint}</p>}
+    </div>
+  );
+}
+
 type Props = { id: number | null; initial: WebinarFormValues; hookUrl: string; appUrl: string; justCreated?: boolean };
 
 export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props) {
@@ -96,6 +122,25 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
       {id && <input type="hidden" name="id" value={id} />}
       {Object.keys(err).length > 0 && <div className="errors">Corrija os campos marcados. Nada foi salvo.</div>}
       {(state.saved || (justCreated && state.version === 0)) && <div className="ok">Salvo.</div>}
+
+      {id && (
+        <fieldset>
+          <legend>Links deste webinário</legend>
+          {v.status !== "ativo" && (
+            <p className="hint" style={{ color: "var(--bad)", marginTop: 0 }}>A inscrição só aceita cadastros com o status Ativo.</p>
+          )}
+          <CopyLink
+            label="Página de inscrição"
+            url={`${appUrl}/${slug}`}
+            hint="Para anúncios, posts, e-mails e WhatsApp para quem ainda não está inscrito. Quem abre o link da aula sem estar inscrito também cai aqui."
+          />
+          <CopyLink
+            label="Acesso por e-mail (Leadlovers)"
+            url={`${appUrl}/${slug}/entrar?e=*|EMAIL|*`}
+            hint="Para mensagens da Leadlovers: leva o inscrito direto para a aula dele; se o e-mail não estiver inscrito, abre a inscrição."
+          />
+        </fieldset>
+      )}
 
       <fieldset>
         <legend>Aula</legend>
@@ -147,12 +192,12 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           <F name="regButtonLabel" label="Texto do botão de inscrição" />
           <T name="consentText" label="Texto da autorização (consentimento)" rows={2} />
           <C name="remindersEnabled" label="Oferecer horários para assistir depois (além de assistir agora)" />
-          <F name="reminderTimes" label="Horários diários (ex.: 20:00 ou 19:00, 20:30)" />
-          <S name="reminderOptions" label="Quantos horários mostrar além de Agora" options={{ "1": "1", "2": "2", "3": "3" }} />
+          <F name="reminderTimes" label="Horário diário (ex.: 20:00)" />
+          <S name="reminderOptions" label="Quantos dias mostrar além de Agora" options={{ "1": "1", "2": "2", "3": "3" }} />
           <p className="hint" style={{ gridColumn: "1 / -1", margin: 0 }}>
-            A pessoa vê sempre "Agora" e os próximos horários a partir do momento em que abre a página, no fuso do aparelho
-            dela. Horário que começa em menos de 1 hora some e entra o seguinte (ex.: às 19h30 com horário 20:00, aparece
-            amanhã 20h).
+            A pessoa vê sempre "Agora" e esse horário nos próximos dias, no fuso do aparelho dela. Se o horário de hoje já
+            passou ou começa em menos de 1 hora, ele some e entra o do dia seguinte (ex.: às 19h30 com 20:00 e 2 dias:
+            Agora, Amanhã 20h, Qui 20h).
           </p>
         </div>
       </fieldset>

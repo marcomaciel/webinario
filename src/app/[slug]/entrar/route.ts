@@ -4,7 +4,7 @@ import { isValidSlug } from "@/lib/slug";
 
 /**
  * Link reserva: /{slug}/entrar?e=*|EMAIL|* (tag de e-mail da Leadlovers) ou formulário de e-mail.
- * Leva para a URL limpa com o código. Não cria inscrição: inscrição só vem da Leadlovers.
+ * Leva para a URL limpa com o código. E-mail sem inscrição vai para a página de inscrição com aviso.
  */
 async function handle(req: NextRequest, slug: string, rawEmail: string | null) {
   const base = new URL(req.url);
@@ -15,7 +15,7 @@ async function handle(req: NextRequest, slug: string, rawEmail: string | null) {
   const email = normalizeEmail(rawEmail ?? "");
   if (!isEmail(email)) return go(`/${slug}/acesso`);
   const row = await findActiveByEmail(w.id, email);
-  if (!row) return go(`/${slug}/acesso?nao=1`);
+  if (!row) return go(`/${slug}?aviso=email`);
   return go(`/${slug}?id=${row.r.code}`);
 }
 

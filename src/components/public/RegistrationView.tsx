@@ -6,15 +6,20 @@ import { Shell } from "./Shell";
 import { SignupForm } from "./SignupForm";
 import { PlayerEmbed } from "./PlayerEmbed";
 
-export function RegistrationView({ w, utm, preview }: { w: Webinar; utm: Record<string, string>; preview?: boolean }) {
+export function RegistrationView({ w, utm, preview, notice }: { w: Webinar; utm: Record<string, string>; preview?: boolean; notice?: string }) {
   const hasMedia = !!(w.regVturbPlayer || w.coverUrl);
   return (
     <Shell w={w}>
       {preview && <div className="preview-bar">Pré-visualização da inscrição: o envio funciona só com o webinário ativo.</div>}
       <main className="pub-main">
+        {notice && (
+          <div className="notice-bar" role="status">
+            {notice}
+          </div>
+        )}
         <section className="hero">
           <div className="hero-media">
-            <span className="kicker">Aula gratuita · assista quando quiser</span>
+            <span className="kicker">Aula gratuita · assista agora</span>
             <h1>{w.title}</h1>
             {w.regSubtitle && <p className="subtitle">{w.regSubtitle}</p>}
             {w.regVturbPlayer ? (
@@ -31,7 +36,7 @@ export function RegistrationView({ w, utm, preview }: { w: Webinar; utm: Record<
           </div>
           <div className="hero-form card">
             <h2>Garanta seu acesso</h2>
-            <p className="form-lead">O link da aula chega no seu e-mail e no WhatsApp.</p>
+            <p className="form-lead">Preencha e libere seu acesso agora mesmo.</p>
             <SignupForm
               slug={w.slug}
               token={formToken()}
@@ -45,7 +50,7 @@ export function RegistrationView({ w, utm, preview }: { w: Webinar; utm: Record<
             <ul className="trust">
               <li>100% gratuito</li>
               <li>Sem spam</li>
-              <li>Assista no celular</li>
+              <li>Acesso imediato</li>
             </ul>
             <p className="small already">
               Já se inscreveu? <a href={`/${w.slug}/acesso`}>Acesse sua aula</a>

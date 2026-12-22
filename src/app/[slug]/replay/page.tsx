@@ -1,6 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { EmailForm, LessonView, Notice } from "@/components/LessonView";
-import { Shell } from "@/components/public/Shell";
+import { LessonView, Notice } from "@/components/LessonView";
 import { resolveAccess } from "@/lib/lesson-access";
 import { webinarBySlug } from "@/lib/registration";
 import { isValidSlug } from "@/lib/slug";
@@ -17,12 +16,7 @@ export default async function ReplayPage({ params, searchParams }: P) {
   if (!w || w.status === "rascunho") notFound();
 
   const access = await resolveAccess(w, sp.id, "replay");
-  if (access.kind === "ask-email")
-    return (
-      <Shell w={w}>
-        <EmailForm slug={w.slug} message={access.message} />
-      </Shell>
-    );
+  if (access.kind === "ask-email") redirect(`/${w.slug}?aviso=link`);
   if (access.kind === "expired" || w.status === "encerrado") {
     if (w.expiredRedirectUrl) redirect(w.expiredRedirectUrl);
     return <Notice title="O replay não está mais disponível" />;

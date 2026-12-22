@@ -4,6 +4,7 @@ import { isValidSlug, slugify } from "../src/lib/slug.ts";
 import { parseVturbEmbed } from "../src/lib/vturb.ts";
 import { isValidCode, newCode } from "../src/lib/codes.ts";
 import { nextSlots, parseTime } from "../src/lib/slots.ts";
+import { composePhone } from "../src/lib/phone.ts";
 
 const EMBED = `<vturb-smartplayer id="vid-6a11c692745d41ed7058c357" style="display: block; margin: 0 auto; width: 100%; "></vturb-smartplayer> <script type="text/javascript"> var s=document.createElement("script"); s.src="https://scripts.converteai.net/cddf086f-b911-45e1-9f27-40bc790eda73/players/6a11c692745d41ed7058c357/v4/player.js", s.async=!0,document.head.appendChild(s); </script>`;
 
@@ -64,4 +65,14 @@ test("horários da inscrição: próximos a partir de agora, pulando os que come
   assert.deepEqual(labels(at(18, 59), ["20:00"], 1), ["hoje às 20h"]);
   assert.deepEqual(labels(at(10), ["19:00", "20:30"], 3), ["hoje às 19h", "hoje às 20h30", "amanhã às 19h"]);
   assert.deepEqual(labels(at(19, 10), ["19:00", "20:30"], 2), ["hoje às 20h30", "amanhã às 19h"]);
+});
+
+test("WhatsApp com país", () => {
+  assert.equal(composePhone("55", "(11) 99999-0000"), "5511999990000");
+  assert.equal(composePhone("351", "912 345 678"), "351912345678");
+  assert.equal(composePhone("351", "+351 912 345 678"), "351912345678");
+  assert.equal(composePhone("351", "212345678"), null); // fixo, não é celular
+  assert.equal(composePhone("44", "07400 123456"), "447400123456");
+  assert.equal(composePhone("1", "(555) 123-4567"), "15551234567");
+  assert.equal(composePhone("55", "123"), null);
 });

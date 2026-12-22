@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { signup, type SignupState } from "@/app/[slug]/actions";
 import { nextSlots, type Slot } from "@/lib/slots";
+import { COUNTRIES, guessCountry } from "@/lib/phone";
 
 type Props = {
   slug: string;
@@ -22,6 +23,15 @@ export function SignupForm({ slug, token, utm, consentText, buttonLabel, reminde
   const [options, setOptions] = useState<Option[]>([]);
   const [when, setWhen] = useState("agora");
   const f = state.fields ?? {};
+  const [country, setCountry] = useState(() => COUNTRIES.find((c) => c.ddi === f.ddi)?.code ?? "BR");
+  const c = COUNTRIES.find((x) => x.code === country) ?? COUNTRIES[0];
+
+  useEffect(() => {
+    if (f.ddi) return;
+    try {
+      setCountry(guessCountry(Intl.DateTimeFormat().resolvedOptions().timeZone));
+    } catch {}
+  }, [f.ddi]);
 
   useEffect(() => {
     if (!remindersEnabled) return;
@@ -59,13 +69,25 @@ export function SignupForm({ slug, token, utm, consentText, buttonLabel, reminde
         <input name="email" type="email" required autoComplete="email" defaultValue={f.email} />
       </label>
       <label>
-        WhatsApp com DDD
-        <input name="whatsapp" type="tel" required autoComplete="tel" placeholder="(11) 99999-0000" defaultValue={f.whatsapp} />
+        {c.ddi === "55" ? "WhatsApp com DDD" : "WhatsApp"}
+        <span className="phone">
+          <select name="ddi" value={c.ddi} onChange={(e) => setCountry(COUNTRIES.find((x) => x.ddi === e.target.value)?.code ?? "BR")} aria-label="País">
+            {COUNTRIES.map((x) => (
+              <option key={x.code} value={x.ddi}>
+                {x.flag} +{x.ddi} {x.name}
+              </option>
+            ))}
+          </select>
+          <span className="phone-ddi" aria-hidden="true">
+            {c.flag} +{c.ddi}
+          </span>
+          <input name="whatsapp" type="tel" required autoComplete="tel-national" placeholder={c.placeholder} defaultValue={f.whatsapp} />
+        </span>
       </label>
 
       {options.length > 0 && (
         <fieldset className="when">
-          <legend>Quando você quer assistir?</legend>
+          <legend>Escolha seu horário</legend>
           <div className="slots" data-n={options.length}>
             {options.map((o) => (
               <label key={o.value} className={when === o.value ? "slot on" : "slot"}>
@@ -75,7 +97,7 @@ export function SignupForm({ slug, token, utm, consentText, buttonLabel, reminde
               </label>
             ))}
           </div>
-          {when !== "agora" && <p className="when-hint">Avisamos no WhatsApp e no e-mail na hora marcada.</p>}
+          {when !== "agora" && <p className="when-hint">Na hora marcada, o link chega no seu WhatsApp e no e-mail. Reserve esse momento.</p>}
         </fieldset>
       )}
       <input type="hidden" name="when" value={when} />

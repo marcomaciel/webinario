@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { raiseAlert } from "@/lib/alerts";
 import { checkFormToken } from "@/lib/formtoken";
-import { normalizePhone } from "@/lib/phone";
+import { composePhone } from "@/lib/phone";
 import { allow, clientIp } from "@/lib/ratelimit";
 import { isEmail, normalizeEmail, pickUtm, register, webinarBySlug } from "@/lib/registration";
 import { isValidSlug } from "@/lib/slug";
@@ -19,7 +19,7 @@ const GENERIC = "Não foi possível concluir agora. Confira os dados e tente de 
  */
 export async function signup(prev: SignupState, fd: FormData): Promise<SignupState> {
   const get = (k: string) => String(fd.get(k) ?? "").trim();
-  const fields = { nome: get("nome"), email: get("email"), whatsapp: get("whatsapp") };
+  const fields = { nome: get("nome"), email: get("email"), whatsapp: get("whatsapp"), ddi: get("ddi") || "55" };
   const fail = (error: string) => ({ error, fields, version: prev.version + 1 });
 
   const slug = get("slug");
@@ -42,8 +42,8 @@ export async function signup(prev: SignupState, fd: FormData): Promise<SignupSta
   if (fields.nome.length < 2) return fail("Informe seu nome.");
   const email = normalizeEmail(fields.email);
   if (!isEmail(email)) return fail("Confira o e-mail.");
-  const phone = normalizePhone(fields.whatsapp);
-  if (!phone) return fail("Confira o WhatsApp, com DDD. Ex.: (11) 99999-0000");
+  const phone = composePhone(fields.ddi, fields.whatsapp);
+  if (!phone) return fail(fields.ddi === "55" ? "Confira o WhatsApp, com DDD. Ex.: (11) 99999-0000" : "Confira o país e o número do WhatsApp.");
   if (!fd.get("consent")) return fail("Para receber o link da aula, marque a autorização.");
 
   // "agora" ou um horário em ISO, calculado no fuso do aparelho da pessoa e enviado em UTC
