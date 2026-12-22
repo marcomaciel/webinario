@@ -12,42 +12,41 @@ type Props = {
   remindersEnabled: boolean;
 };
 
-type Option = { value: string; label: string };
+type Option = { value: string; day: string; time: string; label: string };
 
-/** Horários calculados no fuso do aparelho e enviados em UTC (ISO). */
-function reminderOptions(now = new Date()): Option[] {
+/**
+ * No máximo três opções: agora, hoje às 20h (ou amanhã às 20h, se faltar menos de 30 min) e amanhã às 9h.
+ * Calculadas no fuso do aparelho e enviadas em UTC (ISO).
+ */
+function slotOptions(now = new Date()): Option[] {
   const at = (days: number, h: number) => {
     const d = new Date(now);
     d.setDate(d.getDate() + days);
     d.setHours(h, 0, 0, 0);
     return d;
   };
-  const fmt = (d: Date) => d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  const out: Option[] = [];
+  const hour = (d: Date) => `${d.getHours()}h`;
+  const slot = (d: Date, day: string): Option => ({ value: d.toISOString(), day, time: hour(d), label: `${day.toLowerCase()} às ${hour(d)}` });
   const tonight = at(0, 20);
-  if (tonight.getTime() - now.getTime() > 30 * 60_000) out.push({ value: tonight.toISOString(), label: `Hoje às ${fmt(tonight)}` });
-  else out.push({ value: at(1, 20).toISOString(), label: `Amanhã às ${fmt(at(1, 20))}` });
-  out.push({ value: at(1, 9).toISOString(), label: `Amanhã às ${fmt(at(1, 9))}` });
-  return out;
+  const evening = tonight.getTime() - now.getTime() > 30 * 60_000 ? slot(tonight, "Hoje") : slot(at(1, 20), "Amanhã");
+  return [{ value: "agora", day: "Assistir", time: "Agora", label: "agora" }, evening, slot(at(1, 9), "Amanhã")];
 }
 
 export function SignupForm({ slug, token, utm, consentText, buttonLabel, remindersEnabled }: Props) {
   const [state, action, pending] = useActionState<SignupState, FormData>(signup, { version: 0 });
   const [options, setOptions] = useState<Option[]>([]);
   const [when, setWhen] = useState("agora");
-  const [custom, setCustom] = useState("");
   const f = state.fields ?? {};
 
   useEffect(() => {
-    if (remindersEnabled) setOptions(reminderOptions());
+    if (remindersEnabled) setOptions(slotOptions());
   }, [remindersEnabled]);
 
   useEffect(() => {
     if (state.goTo) window.location.assign(state.goTo);
   }, [state.goTo]);
 
-  const customIso = custom ? new Date(custom).toISOString() : "";
-  const whenValue = when === "outro" ? customIso : when;
+  const chosen = options.find((o) => o.value === when);
 
   return (
     <form action={action} className="signup" key={state.version}>
@@ -79,30 +78,26 @@ export function SignupForm({ slug, token, utm, consentText, buttonLabel, reminde
 
       {options.length > 0 && (
         <fieldset className="when">
-          <legend>Quando você quer assistir à aula?</legend>
-          <label className="radio">
-            <input type="radio" name="whenChoice" checked={when === "agora"} onChange={() => setWhen("agora")} /> Agora (acesso imediato)
-          </label>
-          {options.map((o) => (
-            <label key={o.value} className="radio">
-              <input type="radio" name="whenChoice" checked={when === o.value} onChange={() => setWhen(o.value)} /> {o.label}
-            </label>
-          ))}
-          <label className="radio">
-            <input type="radio" name="whenChoice" checked={when === "outro"} onChange={() => setWhen("outro")} /> Outro dia e horário
-          </label>
-          {when === "outro" && (
-            <input type="datetime-local" required value={custom} onChange={(e) => setCustom(e.target.value)} aria-label="Dia e hora do lembrete" />
-          )}
+          <legend>Quando você quer assistir?</legend>
+          <div className="slots">
+            {options.map((o) => (
+              <label key={o.value} className={when === o.value ? "slot on" : "slot"}>
+                <input type="radio" name="whenChoice" checked={when === o.value} onChange={() => setWhen(o.value)} />
+                <span className="slot-day">{o.day}</span>
+                <span className="slot-time">{o.time}</span>
+              </label>
+            ))}
+          </div>
+          {when !== "agora" && <p className="when-hint">Avisamos no WhatsApp e no e-mail na hora marcada.</p>}
         </fieldset>
       )}
-      <input type="hidden" name="when" value={whenValue || "agora"} />
+      <input type="hidden" name="when" value={when} />
 
       <label className="consent">
         <input type="checkbox" name="consent" required /> {consentText}
       </label>
       <button type="submit" className="cta" disabled={pending || !!state.goTo}>
-        {pending || state.goTo ? "Enviando..." : when === "agora" ? buttonLabel : "Garantir minha aula nesse horário"}
+        {pending || state.goTo ? "Enviando..." : when === "agora" || !chosen ? buttonLabel : `Garantir minha aula de ${chosen.label}`}
       </button>
     </form>
   );

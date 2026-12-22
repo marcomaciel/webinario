@@ -91,10 +91,10 @@ export function valuesFromWebinar(w?: Partial<Webinar>): WebinarFormValues {
     testimonials: (x.testimonials ?? []).map((t) => joinParts([t.name, t.text, t.photoUrl])).join("\n"),
     faq: (x.faq ?? []).map((f) => joinParts([f.q, f.a])).join("\n"),
     logoUrl: x.logoUrl ?? "",
-    colorPrimary: x.colorPrimary ?? "#6b5b95",
-    colorAccent: x.colorAccent ?? "#c8a96a",
-    colorBackground: x.colorBackground ?? "#f8f5f0",
-    fontFamily: x.fontFamily ?? "system",
+    colorPrimary: x.colorPrimary ?? "#6e2878",
+    colorAccent: x.colorAccent ?? "#a848b0",
+    colorBackground: x.colorBackground ?? "#faf6fb",
+    fontFamily: x.fontFamily ?? "marca",
     llMachineCode: x.llMachineCode ?? "",
     llSequenceCode: x.llSequenceCode ?? "",
     llLevelCode: x.llLevelCode ?? "",
@@ -102,7 +102,13 @@ export function valuesFromWebinar(w?: Partial<Webinar>): WebinarFormValues {
 }
 
 /** Fontes oferecidas no painel. "system" não carrega nada de fora. */
-export const FONTS: Record<string, { label: string; css: string; google?: string }> = {
+export const FONTS: Record<string, { label: string; css: string; google?: string; head?: string }> = {
+  marca: {
+    label: "Universidade Reiki (Mulish + Lato)",
+    css: "'Lato', system-ui, sans-serif",
+    head: "'Mulish', 'Lato', sans-serif",
+    google: "Lato:wght@400;700;900&family=Mulish:wght@600;700;800",
+  },
   system: { label: "Do sistema", css: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
   montserrat: { label: "Montserrat", css: "'Montserrat', sans-serif", google: "Montserrat:wght@400;600;700" },
   poppins: { label: "Poppins", css: "'Poppins', sans-serif", google: "Poppins:wght@400;600;700" },
@@ -209,7 +215,7 @@ export function parseWebinar(v: WebinarFormValues): { data?: WebinarData; errors
   for (const k of ["colorPrimary", "colorAccent", "colorBackground"]) {
     if (!/^#[0-9a-f]{6}$/i.test(v[k].trim())) e[k] = "Cor no formato #RRGGBB.";
   }
-  const fontFamily = v.fontFamily in FONTS ? v.fontFamily : "system";
+  const fontFamily = v.fontFamily in FONTS ? v.fontFamily : "marca";
   for (const k of ["llMachineCode", "llSequenceCode", "llLevelCode"]) {
     if (v[k].trim() && !/^\d+$/.test(v[k].trim())) e[k] = "Só números (o código aparece na Leadlovers).";
   }

@@ -21,7 +21,7 @@ export function Presenter({ w, compact }: { w: Webinar; compact?: boolean }) {
     <section className={compact ? "presenter compact" : "block presenter"}>
       {w.presenterPhotoUrl && <img src={w.presenterPhotoUrl} alt={w.presenterName} />}
       <div>
-        {!compact && <h2>Quem vai conduzir a aula</h2>}
+        {compact ? <span className="presenter-label">Com</span> : <h2>Quem vai conduzir a aula</h2>}
         {w.presenterName && <strong>{w.presenterName}</strong>}
         {w.presenterBio && <p>{w.presenterBio}</p>}
       </div>
@@ -72,7 +72,7 @@ export function SalesBlocks({ w }: { w: Webinar }) {
     <>
       {w.offerBullets.length > 0 && (
         <section className="block">
-          <h2>{w.productName ? `O que você recebe no ${w.productName}` : "O que você recebe"}</h2>
+          <h2>{w.productName ? `O que está incluído em ${w.productName}` : "O que está incluído"}</h2>
           <ul className="checks">
             {w.offerBullets.map((b, i) => (
               <li key={i}>{b}</li>

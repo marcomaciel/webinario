@@ -14,6 +14,7 @@ export function RegistrationView({ w, utm, preview }: { w: Webinar; utm: Record<
       <main className="pub-main">
         <section className="hero">
           <div className="hero-media">
+            <span className="kicker">Aula gratuita · assista quando quiser</span>
             <h1>{w.title}</h1>
             {w.regSubtitle && <p className="subtitle">{w.regSubtitle}</p>}
             {w.regVturbPlayer ? (
@@ -29,7 +30,8 @@ export function RegistrationView({ w, utm, preview }: { w: Webinar; utm: Record<
             )}
           </div>
           <div className="hero-form card">
-            <h2>Inscrição gratuita</h2>
+            <h2>Garanta seu acesso</h2>
+            <p className="form-lead">O link da aula chega no seu e-mail e no WhatsApp.</p>
             <SignupForm
               slug={w.slug}
               token={formToken()}
@@ -38,7 +40,12 @@ export function RegistrationView({ w, utm, preview }: { w: Webinar; utm: Record<
               buttonLabel={w.regButtonLabel}
               remindersEnabled={w.remindersEnabled}
             />
-            <p className="small">
+            <ul className="trust">
+              <li>100% gratuito</li>
+              <li>Sem spam</li>
+              <li>Assista no celular</li>
+            </ul>
+            <p className="small already">
               Já se inscreveu? <a href={`/${w.slug}/acesso`}>Acesse sua aula</a>
             </p>
           </div>

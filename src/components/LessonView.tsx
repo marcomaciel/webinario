@@ -34,7 +34,10 @@ export function LessonView({ webinar: w, mode, registration: r, preview }: Props
     <Shell w={w}>
       {preview && <div className="preview-bar">Pré-visualização ({mode}): nada é gravado nem enviado à Leadlovers.</div>}
       <main className="pub-main lesson">
-        <h1>{w.title}</h1>
+        <header className="lesson-head">
+          <span className="kicker">{isReplay ? "Replay da aula" : "Sua aula"}</span>
+          <h1>{w.title}</h1>
+        </header>
         <div className="lesson-grid">
           <div className="lesson-video">
             <PlayerEmbed account={account} player={player} />

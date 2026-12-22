@@ -3,12 +3,13 @@ import { FONTS } from "@/lib/webinar-form";
 
 /** Moldura das páginas públicas: cores, fonte e logo do webinário em variáveis de tema. */
 export function Shell({ w, children }: { w: Webinar; children: React.ReactNode }) {
-  const font = FONTS[w.fontFamily] ?? FONTS.system;
+  const font = FONTS[w.fontFamily] ?? FONTS.marca;
   const style = {
     "--brand": w.colorPrimary,
     "--brand-accent": w.colorAccent,
     "--brand-bg": w.colorBackground,
     "--brand-font": font.css,
+    "--brand-head": font.head ?? font.css,
   } as React.CSSProperties;
   return (
     <div className="pub" style={style}>
