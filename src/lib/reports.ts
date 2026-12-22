@@ -49,6 +49,7 @@ export type LeadRow = {
   max_percent: number;
   oferta: boolean;
   clicou: boolean;
+  whatsapp: boolean;
   source: string;
   utm_source: string;
   utm_medium: string;
@@ -66,7 +67,7 @@ export async function leadRows(f: Filters, limit = 100_000): Promise<LeadRow[]> 
       to_json(r.registered_at)#>>'{}' as registered_at, to_json(r.last_seen_at)#>>'{}' as last_seen_at,
       exists(select 1 from events e where e.registration_id = r.id and e.kind = 'oferta') as oferta,
       exists(select 1 from events e where e.registration_id = r.id and e.kind = 'clicou') as clicou,
-      r.source, r.utm_source, r.utm_medium, r.utm_campaign, r.utm_content
+      r.consent_at is not null as whatsapp, r.source, r.utm_source, r.utm_medium, r.utm_campaign, r.utm_content
     from registrations r
     join leads l on l.id = r.lead_id
     join webinars w on w.id = r.webinar_id
@@ -102,7 +103,7 @@ export function fmtDate(v: Date | string | null): string {
 export function toCsv(rows: LeadRow[]): string {
   const head = [
     "nome", "e-mail", "telefone", "webinário", "data inscrição", "% assistido", "chegou na oferta", "clicou em comprar",
-    "último acesso", "entrada", "utm_source", "utm_medium", "utm_campaign", "utm_content",
+    "último acesso", "entrada", "aceitou whatsapp", "utm_source", "utm_medium", "utm_campaign", "utm_content",
   ];
   const esc = (v: string) => (/[";\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   // evita injeção de fórmula ao abrir no Excel/Sheets
@@ -111,7 +112,7 @@ export function toCsv(rows: LeadRow[]): string {
     [
       r.name, r.email, r.phone, r.webinar, fmtDate(r.registered_at), String(r.max_percent), r.oferta ? "sim" : "não",
       r.clicou ? "sim" : "não", fmtDate(r.last_seen_at), r.source === "pagina" ? "página" : "leadlovers",
-      r.utm_source, r.utm_medium, r.utm_campaign, r.utm_content,
+      r.whatsapp ? "sim" : "não", r.utm_source, r.utm_medium, r.utm_campaign, r.utm_content,
     ]
       .map(safe)
       .join(";"),

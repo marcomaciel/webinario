@@ -50,6 +50,13 @@
       "when": 1797962593841,
       "tag": "0006_textos_e_um_horario",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797968302509,
+      "tag": "0007_aceite_whatsapp",
+      "breakpoints": true
     }
   ]
 }

@@ -215,7 +215,7 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           <T name="regEmbed" label="Vídeo de apresentação do VTurb (opcional; vazio = imagem de capa)" rows={3} />
           <T name="learnItems" label="O que você vai aprender (um item por linha, de 3 a 5)" rows={5} />
           <F name="regButtonLabel" label="Texto do botão de inscrição" />
-          <T name="consentText" label="Texto da autorização (consentimento)" rows={2} />
+          <T name="consentText" label="Texto da caixa de aviso no WhatsApp (opcional para a pessoa; o e-mail vai para todos)" rows={2} />
           <C name="remindersEnabled" label="Oferecer horários para assistir depois (além de assistir agora)" />
           <F name="reminderTimes" label="Horário diário (ex.: 20:00)" />
           <S name="reminderOptions" label="Quantos dias mostrar além de Agora" options={{ "1": "1", "2": "2", "3": "3" }} />
@@ -353,8 +353,10 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           <p className="hint">URL do HttpPost na automação de inscrição:</p>
           <code style={{ wordBreak: "break-all" }}>{hookUrl}?webinar={slug}</code>
           <p className="hint">
-            Tags aplicadas: {slug}-link-pronto (dispara as boas-vindas), {slug}-abriu, {slug}-play, {slug}-25/50/75/100, {slug}-oferta,{" "}
-            {slug}-clicou, {slug}-perguntou, {slug}-lembrete (no horário escolhido), {slug}-nao-abriu, {slug}-replay-abriu.
+            Tags aplicadas: {slug}-link-pronto (todos: boas-vindas por e-mail), {slug}-whatsapp (só quem marcou o aviso no
+            WhatsApp: boas-vindas no WhatsApp), {slug}-lembrete (todos, no horário escolhido: e-mail),{" "}
+            {slug}-lembrete-whatsapp (só quem marcou o aviso, no horário escolhido), {slug}-abriu, {slug}-play,{" "}
+            {slug}-25/50/75/100, {slug}-oferta, {slug}-clicou, {slug}-perguntou, {slug}-nao-abriu, {slug}-replay-abriu.
           </p>
         </fieldset>
       )}

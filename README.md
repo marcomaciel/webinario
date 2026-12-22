@@ -68,6 +68,9 @@ Vale ligar o "Continue Watching" do VTurb, para quem sai no meio retomar de onde
 4. Os outros marcos viram tags para os follow-ups: `{slug}-lembrete` (no horário que a pessoa escolheu: use para
    mandar o link no WhatsApp), `-abriu`, `-play`, `-25`, `-50`, `-75`, `-100`, `-oferta`, `-clicou`, `-perguntou`,
    `-nao-abriu` (depois do prazo configurado sem abrir, contado a partir do lembrete se houver) e `-replay-abriu`.
+   Aviso no WhatsApp é opcional na inscrição (caixa de aceite): só quem marca recebe `{slug}-whatsapp` (junto com
+   `link-pronto`) e `{slug}-lembrete-whatsapp` (junto com `lembrete`). Ligue as automações de WhatsApp nessas duas tags
+   e as de e-mail em `link-pronto` e `lembrete`.
 5. Quem se inscreve pela nossa página é criado na Leadlovers na máquina, sequência e nível informados no cadastro do
    webinário, com nome e WhatsApp.
 

@@ -170,3 +170,7 @@ details.faq p { margin: 10px 0 0; color: var(--ink-2); }
 .phone select:focus-visible + .phone-ddi { border-color: var(--brand-accent); }
 .pub .signup .phone input { margin-top:0; border-radius: 0 12px 12px 0; }
 .copy-link { margin: 0 0 14px; } .copy-link code { background:#f6f5f8; padding: 8px 10px; border-radius: 8px; font-size:.85rem; }
+.presenter.compact { display:block; }
+.presenter.compact .presenter-head { display:flex; gap: 14px; align-items:center; }
+.presenter.compact .presenter-head strong { display:block; line-height:1.25; }
+.presenter.compact > p { margin-top: 12px; }

@@ -78,12 +78,12 @@ export default async function Resultados({ params, searchParams }: P) {
       <h3>Leads ({rows.length >= 300 ? "primeiros 300; o CSV traz todos" : rows.length})</h3>
       <table className="list">
         <thead>
-          <tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Inscrição</th><th>%</th><th>Oferta</th><th>Clicou</th><th>Origem</th><th>Último acesso</th></tr>
+          <tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>WhatsApp</th><th>Inscrição</th><th>%</th><th>Oferta</th><th>Clicou</th><th>Origem</th><th>Último acesso</th></tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.email}>
-              <td>{r.name}</td><td>{r.email}</td><td>{r.phone}</td><td>{fmtDate(r.registered_at)}</td>
+              <td>{r.name}</td><td>{r.email}</td><td>{r.phone}</td><td>{r.whatsapp ? "aceitou" : ""}</td><td>{fmtDate(r.registered_at)}</td>
               <td>{r.max_percent}%</td><td>{r.oferta ? "sim" : ""}</td><td>{r.clicou ? "sim" : ""}</td>
               <td>{[r.utm_source, r.utm_campaign].filter(Boolean).join(" / ") || (r.source === "pagina" ? "página" : "leadlovers")}</td><td>{fmtDate(r.last_seen_at)}</td>
             </tr>

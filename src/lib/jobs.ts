@@ -66,7 +66,8 @@ async function runJob(job: Job): Promise<void> {
         email: row.l.email,
         ...(row.r.source === "pagina" ? { name: row.l.name, phone: row.l.phone } : {}),
         dynamicFields: [{ id: fieldId, value: link }],
-        tags: [tagFor(row.w.slug, "link-pronto")],
+        // {slug}-whatsapp só para quem marcou o aviso no WhatsApp; o e-mail sai para todos pela link-pronto
+        tags: [tagFor(row.w.slug, "link-pronto"), ...(row.r.consentAt ? [tagFor(row.w.slug, "whatsapp")] : [])],
       });
       return;
     }
@@ -157,7 +158,7 @@ export async function tagNotOpened(): Promise<void> {
   }
 }
 
-/** Lembrete no horário escolhido: aplica {slug}-lembrete, que dispara o WhatsApp com o link na Leadlovers. */
+/** Lembrete no horário escolhido: {slug}-lembrete (e-mail, todos) e {slug}-lembrete-whatsapp (só quem aceitou). */
 export async function sendReminders(): Promise<void> {
   const rows = await db
     .select({ r: schema.registrations, l: schema.leads, w: schema.webinars })
@@ -178,6 +179,7 @@ export async function sendReminders(): Promise<void> {
     if (r.firstOpenAt) continue;
     await db.insert(schema.events).values({ registrationId: r.id, kind: "lembrete" }).onConflictDoNothing();
     await enqueue("ll.tag", { email: l.email, tag: tagFor(w.slug, "lembrete") });
+    if (r.consentAt) await enqueue("ll.tag", { email: l.email, tag: tagFor(w.slug, "lembrete-whatsapp") });
   }
 }
 

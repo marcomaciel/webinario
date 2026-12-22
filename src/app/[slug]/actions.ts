@@ -44,7 +44,6 @@ export async function signup(prev: SignupState, fd: FormData): Promise<SignupSta
   if (!isEmail(email)) return fail("Confira o e-mail.");
   const phone = composePhone(fields.ddi, fields.whatsapp);
   if (!phone) return fail(fields.ddi === "55" ? "Confira o WhatsApp, com DDD. Ex.: (11) 99999-0000" : "Confira o país e o número do WhatsApp.");
-  if (!fd.get("consent")) return fail("Para receber o link da aula, marque a autorização.");
 
   // "agora" ou um horário em ISO, calculado no fuso do aparelho da pessoa e enviado em UTC
   let reminderAt: Date | null = null;
@@ -63,7 +62,7 @@ export async function signup(prev: SignupState, fd: FormData): Promise<SignupSta
     name: fields.nome.slice(0, 120),
     phone,
     source: "pagina",
-    consent: true,
+    consent: !!fd.get("consent"), // aviso no WhatsApp é opcional; o e-mail vai para todos
     reminderAt,
     utm: pickUtm((k) => get(k)),
   });

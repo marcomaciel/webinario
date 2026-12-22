@@ -1,0 +1,2 @@
+ALTER TABLE "webinars" ALTER COLUMN "consent_text" SET DEFAULT 'Sim, quero ser avisado(a) no WhatsApp para não correr o risco de perder esta aula.';--> statement-breakpoint
+UPDATE "webinars" SET "consent_text" = 'Sim, quero ser avisado(a) no WhatsApp para não correr o risco de perder esta aula.' WHERE "consent_text" = 'Sim, quero ser avisado(a) no WhatsApp e no e-mail para não correr o risco de perder esta aula.';

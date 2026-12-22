@@ -14,6 +14,9 @@ type Props = {
 };
 
 /**
+ * Os elementos que o /tracker.js mexe (oferta, contador, painel lateral, vendas) têm suppressHydrationWarning:
+ * o script pode rodar antes de o React hidratar, e sem isso o React refaz a página inteira e o player do VTurb some.
+ *
  * Página da aula/replay. Computador: vídeo à esquerda e, ao lado, a apresentadora; no minuto da oferta
  * o painel lateral vira a oferta, sem cobrir o vídeo. Celular: tudo em coluna, oferta logo abaixo do vídeo.
  * O rastreamento fica em /tracker.js.
@@ -44,11 +47,12 @@ export function LessonView({ webinar: w, mode, registration: r, preview }: Props
           </div>
           <aside className="lesson-side">
             {showOffer && (
-              <div id="wb-offer" className="offer-card" hidden={!offerFromStart}>
+              <div id="wb-offer" className="offer-card" hidden={!offerFromStart} suppressHydrationWarning>
                 {w.productName && <h2>{w.productName}</h2>}
                 {w.offerText && <p>{w.offerText}</p>}
                 {w.offerDeadlineHours > 0 && (
                   <p
+                    suppressHydrationWarning
                     id="wb-countdown"
                     className={expired ? "countdown over" : "countdown"}
                     data-deadline={deadline?.toISOString() ?? ""}
@@ -63,7 +67,7 @@ export function LessonView({ webinar: w, mode, registration: r, preview }: Props
                 </a>
               </div>
             )}
-            <div id="wb-side-default" hidden={showOffer && offerFromStart}>
+            <div id="wb-side-default" hidden={showOffer && offerFromStart} suppressHydrationWarning>
               <Presenter w={w} compact />
             </div>
           </aside>
@@ -80,7 +84,7 @@ export function LessonView({ webinar: w, mode, registration: r, preview }: Props
           data-marks={isReplay ? "" : w.percentMarks.join(",")}
         />
         <QuestionBox slug={w.slug} code={r?.code ?? ""} mode={mode} preview={!!preview} />
-        <div id="wb-sales" hidden={hideSales}>
+        <div id="wb-sales" hidden={hideSales} suppressHydrationWarning>
           <SalesBlocks w={w} />
           {salesHtml && <section className="block" dangerouslySetInnerHTML={{ __html: salesHtml }} />}
           <Testimonials w={w} />

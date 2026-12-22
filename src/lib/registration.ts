@@ -86,11 +86,16 @@ export async function register(webinar: Webinar, input: RegisterInput) {
     .limit(1);
 
   if (last && Date.now() - last.registeredAt.getTime() < SAME_REGISTRATION_WINDOW_MS) {
-    // mesmo envio repetido: só atualiza o horário do lembrete se veio um novo
-    if (input.reminderAt !== undefined && input.reminderAt?.getTime() !== last.reminderAt?.getTime()) {
+    // mesmo envio repetido: só atualiza o horário do lembrete e o aceite do WhatsApp se mudaram
+    const newReminder = input.reminderAt !== undefined && input.reminderAt?.getTime() !== last.reminderAt?.getTime();
+    const newConsent = input.consent !== undefined && input.consent !== !!last.consentAt;
+    if (newReminder || newConsent) {
       const [updated] = await db
         .update(schema.registrations)
-        .set({ reminderAt: input.reminderAt, reminderSentAt: null })
+        .set({
+          ...(newReminder ? { reminderAt: input.reminderAt, reminderSentAt: null } : {}),
+          ...(newConsent ? { consentAt: input.consent ? new Date() : null } : {}),
+        })
         .where(eq(schema.registrations.id, last.id))
         .returning();
       return { registration: updated, lead, created: false };

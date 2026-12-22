@@ -97,13 +97,13 @@ export function SignupForm({ slug, token, utm, consentText, buttonLabel, reminde
               </label>
             ))}
           </div>
-          {when !== "agora" && <p className="when-hint">Na hora marcada, o link chega no seu WhatsApp e no e-mail. Reserve esse momento.</p>}
+          {when !== "agora" && <p className="when-hint">Na hora marcada, enviamos o link para você. Reserve esse momento.</p>}
         </fieldset>
       )}
       <input type="hidden" name="when" value={when} />
 
       <label className="consent">
-        <input type="checkbox" name="consent" required /> {consentText}
+        <input type="checkbox" name="consent" /> {consentText}
       </label>
       <button type="submit" className="cta" disabled={pending || !!state.goTo}>
         {pending || state.goTo ? "Enviando..." : when === "agora" || !chosen ? buttonLabel : `Garantir minha aula de ${chosen.label}`}

@@ -18,14 +18,28 @@ export function LearnList({ w }: { w: Webinar }) {
 export function Presenter({ w, compact }: { w: Webinar; compact?: boolean }) {
   if (!w.presenterName && !w.presenterBio) return null;
   return (
-    <section className={compact ? "presenter compact" : "block presenter"}>
-      {w.presenterPhotoUrl && <img src={w.presenterPhotoUrl} alt={w.presenterName} />}
-      <div>
-        {compact ? <span className="presenter-label">Com</span> : <h2>Quem vai conduzir a aula</h2>}
-        {w.presenterName && <strong>{w.presenterName}</strong>}
+    compact ? (
+      // cartão ao lado do vídeo: foto e nome numa linha, bio embaixo ocupando a largura toda
+      <section className="presenter compact">
+        <div className="presenter-head">
+          {w.presenterPhotoUrl && <img src={w.presenterPhotoUrl} alt={w.presenterName} />}
+          <div>
+            <span className="presenter-label">Com</span>
+            {w.presenterName && <strong>{w.presenterName}</strong>}
+          </div>
+        </div>
         {w.presenterBio && <p>{w.presenterBio}</p>}
-      </div>
-    </section>
+      </section>
+    ) : (
+      <section className="block presenter">
+        {w.presenterPhotoUrl && <img src={w.presenterPhotoUrl} alt={w.presenterName} />}
+        <div>
+          <h2>Quem vai conduzir a aula</h2>
+          {w.presenterName && <strong>{w.presenterName}</strong>}
+          {w.presenterBio && <p>{w.presenterBio}</p>}
+        </div>
+      </section>
+    )
   );
 }
 

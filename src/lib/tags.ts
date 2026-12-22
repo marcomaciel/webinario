@@ -11,7 +11,7 @@ export function tagMarkFromEventKind(kind: string): string {
 
 export function allMarksFor(percentMarks: number[]): string[] {
   return [
-    "link-pronto", "lembrete", "abriu", "play", ...percentMarks.map(String), "oferta",
+    "link-pronto", "whatsapp", "lembrete", "lembrete-whatsapp", "abriu", "play", ...percentMarks.map(String), "oferta",
     "clicou", "perguntou", "nao-abriu", "replay-abriu",
   ];
 }
