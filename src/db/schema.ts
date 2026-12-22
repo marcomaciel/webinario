@@ -74,9 +74,9 @@ export const webinars = pgTable("webinars", {
 
   // Visual
   logoUrl: text("logo_url").notNull().default(""),
-  colorPrimary: text("color_primary").notNull().default("#6b3fa0"),
-  colorAccent: text("color_accent").notNull().default("#e8a33d"),
-  colorBackground: text("color_background").notNull().default("#faf8f5"),
+  colorPrimary: text("color_primary").notNull().default("#6b5b95"),
+  colorAccent: text("color_accent").notNull().default("#c8a96a"),
+  colorBackground: text("color_background").notNull().default("#f8f5f0"),
   fontFamily: text("font_family").notNull().default("system"),
 
   // Leadlovers: máquina e sequência para leads que chegam pela nossa página

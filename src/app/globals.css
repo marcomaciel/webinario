@@ -40,20 +40,21 @@ pre.small { white-space: pre-wrap; font-size: .75rem; max-height: 160px; overflo
 .row { display:flex; gap: 8px; align-items:center; flex-wrap: wrap; }
 
 /* ===== Páginas públicas (inscrição, aula, replay). Cores e fonte vêm do webinário. ===== */
-.pub { --brand:#6b3fa0; --brand-accent:#e8a33d; --brand-bg:#faf8f5; --brand-font: system-ui, sans-serif;
+.pub { --brand:#6b5b95; --brand-accent:#c8a96a; --brand-bg:#f8f5f0; --brand-font: system-ui, sans-serif;
   background: var(--brand-bg); color: var(--fg); font-family: var(--brand-font); min-height: 100vh; display:flex; flex-direction:column; }
 .pub a { color: var(--brand); }
-.pub-header { display:flex; justify-content:center; align-items:center; padding: 14px 16px; background:#fff; border-bottom: 3px solid var(--brand); }
+.pub-header { display:flex; justify-content:center; align-items:center; padding: 14px 16px; background:#fff; border-bottom: 2px solid var(--brand-accent); }
 .pub-logo { max-height: 44px; max-width: 220px; }
 .pub-logo-text { font-weight: 700; color: var(--brand); letter-spacing: .02em; }
 .pub-main { width:100%; max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; flex:1; }
 .pub-footer { text-align:center; font-size:.8rem; color: var(--muted); padding: 24px 16px; }
 .pub h1 { font-size: clamp(1.5rem, 3.4vw, 2.3rem); line-height:1.2; margin: 4px 0 12px; }
-.pub h2 { font-size: 1.25rem; margin: 0 0 12px; }
+.pub h1 { color: color-mix(in srgb, var(--brand) 70%, #1d1d1f); }
+.pub h2 { font-size: 1.25rem; margin: 0 0 12px; color: var(--brand); }
 .pub .subtitle { font-size: 1.1rem; color: #444; margin: 0 0 16px; }
 .pub .small { font-size: .85rem; color: var(--muted); }
 .card { background:#fff; border-radius: 12px; box-shadow: 0 2px 14px rgba(0,0,0,.07); padding: 22px; }
-.pub .cta { display:block; width:100%; text-align:center; background: var(--brand-accent); color:#1d1d1f; border:0; text-decoration:none; font-weight:700;
+.pub .cta { display:block; width:100%; text-align:center; background: var(--brand-accent); color:#2b2440; border:0; text-decoration:none; font-weight:700;
   font-size:1.1rem; padding: 15px 20px; border-radius: 10px; cursor:pointer; margin: 14px 0 0; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
 .pub .cta:hover { filter: brightness(1.05); }
 .pub .cta:disabled { opacity:.6; cursor: default; }
@@ -114,3 +115,4 @@ details.faq summary { font-weight: 600; cursor:pointer; }
 .questions textarea { font-family: inherit; font-size: 1rem; min-height: 80px; }
 .questions form { display:grid; gap: 8px; justify-items:start; }
 #wb-sales > .cta { max-width: 480px; margin: 32px auto 0; }
+.hero-media .presenter.compact { margin-top: 20px; }

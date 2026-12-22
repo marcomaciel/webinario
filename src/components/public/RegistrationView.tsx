@@ -7,6 +7,7 @@ import { SignupForm } from "./SignupForm";
 import { PlayerEmbed } from "./PlayerEmbed";
 
 export function RegistrationView({ w, utm, preview }: { w: Webinar; utm: Record<string, string>; preview?: boolean }) {
+  const hasMedia = !!(w.regVturbPlayer || w.coverUrl);
   return (
     <Shell w={w}>
       {preview && <div className="preview-bar">Pré-visualização da inscrição: o envio funciona só com o webinário ativo.</div>}
@@ -19,7 +20,13 @@ export function RegistrationView({ w, utm, preview }: { w: Webinar; utm: Record<
               <PlayerEmbed account={w.regVturbAccount} player={w.regVturbPlayer} />
             ) : w.coverUrl ? (
               <img className="cover" src={w.coverUrl} alt="" />
-            ) : null}
+            ) : (
+              // sem vídeo nem capa: o conteúdo sobe para o lado do formulário, sem espaço vazio
+              <>
+                <LearnList w={w} />
+                <Presenter w={w} compact />
+              </>
+            )}
           </div>
           <div className="hero-form card">
             <h2>Inscrição gratuita</h2>
@@ -36,8 +43,8 @@ export function RegistrationView({ w, utm, preview }: { w: Webinar; utm: Record<
             </p>
           </div>
         </section>
-        <LearnList w={w} />
-        <Presenter w={w} />
+        {hasMedia && <LearnList w={w} />}
+        {hasMedia && <Presenter w={w} />}
         <Testimonials w={w} />
         <Faq w={w} />
       </main>

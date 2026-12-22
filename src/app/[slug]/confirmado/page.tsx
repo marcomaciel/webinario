@@ -31,8 +31,8 @@ export default async function Confirmado({ params, searchParams }: P) {
           {at ? (
             <>
               <p>
-                No horário que você escolheu, <strong><LocalTime iso={at.toISOString()} fallback={formatBrt(at)} /></strong>, você recebe o
-                link da aula no seu WhatsApp.
+                Sua aula está marcada para <strong><LocalTime iso={at.toISOString()} fallback={formatBrt(at)} /></strong>. No horário, você
+                recebe o link no seu WhatsApp.
               </p>
               <div className="row-buttons">
                 <a className="btn-outline" href={googleCalendarUrl(w, at, link)} target="_blank" rel="noopener">
@@ -46,7 +46,7 @@ export default async function Confirmado({ params, searchParams }: P) {
           ) : (
             <p>Sua inscrição está confirmada.</p>
           )}
-          <p>Se preferir, a aula já está liberada:</p>
+          <p>Se der para assistir antes, a aula já está liberada:</p>
           <a className="cta" href={`/${w.slug}?id=${row.r.code}`}>
             Começar agora
           </a>

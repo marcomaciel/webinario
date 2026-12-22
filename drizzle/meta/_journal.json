@@ -15,6 +15,13 @@
       "when": 1797928909299,
       "tag": "0001_versao_dez26",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797929949036,
+      "tag": "0002_paleta_reiki",
+      "breakpoints": true
     }
   ]
 }

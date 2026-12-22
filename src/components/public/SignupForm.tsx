@@ -79,17 +79,17 @@ export function SignupForm({ slug, token, utm, consentText, buttonLabel, reminde
 
       {options.length > 0 && (
         <fieldset className="when">
-          <legend>Quando você quer assistir?</legend>
+          <legend>Quando você quer assistir à aula?</legend>
           <label className="radio">
-            <input type="radio" name="whenChoice" checked={when === "agora"} onChange={() => setWhen("agora")} /> Agora, acesso imediato
+            <input type="radio" name="whenChoice" checked={when === "agora"} onChange={() => setWhen("agora")} /> Agora (acesso imediato)
           </label>
           {options.map((o) => (
             <label key={o.value} className="radio">
-              <input type="radio" name="whenChoice" checked={when === o.value} onChange={() => setWhen(o.value)} /> Me lembre {o.label.toLowerCase()}
+              <input type="radio" name="whenChoice" checked={when === o.value} onChange={() => setWhen(o.value)} /> {o.label}
             </label>
           ))}
           <label className="radio">
-            <input type="radio" name="whenChoice" checked={when === "outro"} onChange={() => setWhen("outro")} /> Escolher outro horário
+            <input type="radio" name="whenChoice" checked={when === "outro"} onChange={() => setWhen("outro")} /> Outro dia e horário
           </label>
           {when === "outro" && (
             <input type="datetime-local" required value={custom} onChange={(e) => setCustom(e.target.value)} aria-label="Dia e hora do lembrete" />
@@ -102,7 +102,7 @@ export function SignupForm({ slug, token, utm, consentText, buttonLabel, reminde
         <input type="checkbox" name="consent" required /> {consentText}
       </label>
       <button type="submit" className="cta" disabled={pending || !!state.goTo}>
-        {pending || state.goTo ? "Enviando..." : when === "agora" ? buttonLabel : "Quero receber o lembrete"}
+        {pending || state.goTo ? "Enviando..." : when === "agora" ? buttonLabel : "Garantir minha aula nesse horário"}
       </button>
     </form>
   );
