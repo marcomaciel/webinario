@@ -122,3 +122,8 @@ npm run typecheck
 npm test                 # testes de unidade
 npm run db:generate      # depois de mudar src/db/schema.ts
 ```
+
+## Teste de WhatsApp da Leadlovers
+
+`/admin/whatsapp` (menu "Teste WhatsApp"): lista os números da conta (`GET /zaplovers/numbers`), os templates aprovados do número escolhido e envia uma mensagem de teste (texto ou template) com `POST /zaplovers/sendmessage`, mostrando o pedido e a resposta crua (token sempre mascarado). Só chama a Leadlovers no clique. Serve para descobrir se a conta envia texto ou só template antes de usar no lembrete.
+

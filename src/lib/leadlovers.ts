@@ -133,3 +133,24 @@ export async function listLevels(machineCode: string, sequenceCode: string): Pro
     name: `#${l.Sequence}${l.Subject ? ` - ${l.Subject}` : ""}`,
   }));
 }
+
+/**
+ * Chamada crua para a tela de teste: devolve status e corpo como vieram, sem lançar erro.
+ * O token nunca aparece no retorno.
+ */
+export async function rawCall(method: string, path: string, query: Record<string, string> = {}, body?: unknown) {
+  const t = token();
+  const params = new URLSearchParams({ token: t, ...query });
+  try {
+    const res = await fetch(`${BASE}${path}?${params}`, {
+      method,
+      headers: body ? { "Content-Type": "application/json", Accept: "application/json" } : { Accept: "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(20_000),
+    });
+    const text = (await res.text()).split(t).join("***");
+    return { status: res.status, text };
+  } catch (err) {
+    return { status: 0, text: (err instanceof Error ? err.message : String(err)).split(t).join("***") };
+  }
+}

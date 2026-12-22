@@ -193,3 +193,8 @@ details.faq p { margin: 10px 0 0; color: var(--ink-2); }
 .waiting-when { margin: 0 0 18px; opacity: .85; font-size: .95rem; }
 .waiting a.waiting-start { color: #fff; opacity: .75; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; }
 .waiting a.waiting-start:hover { opacity: 1; }
+.wa-test fieldset { max-width: 760px; margin-bottom: 18px; display:grid; gap: 10px; }
+.wa-test label { display:grid; gap: 4px; }
+.wa-test .row label { display:inline-flex; gap: 6px; align-items:center; margin-right: 14px; }
+.wa-test button { justify-self: start; }
+pre.raw { background:#f6f5f8; border:1px solid #e7e5eb; border-radius: 8px; padding: 10px; max-height: 320px; overflow:auto; white-space: pre-wrap; word-break: break-all; }

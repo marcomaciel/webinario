@@ -140,3 +140,54 @@ export async function loadLlOptions(
     return { error: err instanceof Error ? err.message.replace(/token=[^&\s]+/g, "token=***") : String(err) };
   }
 }
+
+// ---- Teste de WhatsApp da Leadlovers (zaplovers). Só roda quando o admin clica; nada é automático. ----
+
+export type RawResult = { status: number; text: string; request?: string };
+const digits = (v: unknown) => String(v ?? "").replace(/\D/g, "");
+
+export async function llWhatsappNumbers(): Promise<RawResult> {
+  await requireAdmin();
+  return ll.rawCall("GET", "/zaplovers/numbers");
+}
+
+export async function llWhatsappTemplates(senderPhone: string): Promise<RawResult> {
+  await requireAdmin();
+  const p = digits(senderPhone);
+  if (p.length < 10 || p.length > 15) return { status: 0, text: "Informe o número remetente com DDI e DDD, só dígitos (ex.: 5511999990000)." };
+  return ll.rawCall("GET", "/zaplovers/templates", { senderPhone: p });
+}
+
+export async function llWhatsappSend(input: {
+  from: string;
+  to: string;
+  type: string;
+  text: string;
+  templateId: string;
+  fields: string;
+  buttonFields: string;
+}): Promise<RawResult> {
+  await requireAdmin();
+  const from = digits(input.from);
+  const to = digits(input.to);
+  if (from.length < 10 || from.length > 15) return { status: 0, text: "Número remetente inválido (DDI + DDD + número, só dígitos)." };
+  if (to.length < 10 || to.length > 15) return { status: 0, text: "Número de destino inválido (DDI + DDD + número, só dígitos)." };
+  const type = input.type === "Template" ? "Template" : "Text";
+  const body: Record<string, unknown> = { From: from, To: to, Type: type };
+  if (type === "Text") {
+    if (!input.text.trim()) return { status: 0, text: "Escreva o texto da mensagem." };
+    body.Text = input.text;
+  } else {
+    if (!input.templateId.trim()) return { status: 0, text: "Escolha o template." };
+    body.TemplateId = input.templateId.trim();
+    try {
+      if (input.fields.trim()) body.Fields = JSON.parse(input.fields);
+      if (input.buttonFields.trim()) body.ButtonFields = JSON.parse(input.buttonFields);
+    } catch {
+      return { status: 0, text: "Fields e ButtonFields precisam ser JSON válido." };
+    }
+    if (input.text.trim()) body.Text = input.text;
+  }
+  const r = await ll.rawCall("POST", "/zaplovers/sendmessage", {}, body);
+  return { ...r, request: JSON.stringify(body, null, 2) };
+}
