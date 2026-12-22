@@ -91,11 +91,9 @@ function CopyLink({ label, url, hint }: { label: string; url: string; hint?: str
         >
           {copied ? "Copiado" : "Copiar"}
         </button>
-        {!url.includes("*|") && (
-          <a className="btn secondary" href={url} target="_blank" rel="noopener">
-            Abrir
-          </a>
-        )}
+        <a className="btn secondary" href={url} target="_blank" rel="noopener">
+          Abrir
+        </a>
       </div>
       {hint && <p className="hint" style={{ margin: "4px 0 0" }}>{hint}</p>}
     </div>
@@ -133,11 +131,6 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
             label="Página de inscrição"
             url={`${appUrl}/${slug}`}
             hint="Para anúncios, posts, e-mails e WhatsApp para quem ainda não está inscrito. Quem abre o link da aula sem estar inscrito também cai aqui."
-          />
-          <CopyLink
-            label="Acesso por e-mail (Leadlovers)"
-            url={`${appUrl}/${slug}/entrar?e=*|EMAIL|*`}
-            hint="Para mensagens da Leadlovers: leva o inscrito direto para a aula dele; se o e-mail não estiver inscrito, abre a inscrição."
           />
         </fieldset>
       )}
