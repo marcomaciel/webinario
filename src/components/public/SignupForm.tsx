@@ -106,7 +106,7 @@ export function SignupForm({ slug, token, utm, consentText, consentMode, noticeT
 
       {consentMode === "caixa" && (
         <label className="consent">
-          <input type="checkbox" name="consent" /> {consentText}
+          <input type="checkbox" name="consent" defaultChecked /> {consentText}
         </label>
       )}
       <button type="submit" className="cta" disabled={pending || !!state.goTo}>

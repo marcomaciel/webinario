@@ -58,8 +58,8 @@ export const webinars = pgTable("webinars", {
   consentText: text("consent_text")
     .notNull()
     .default("Sim, quero ser avisado(a) no WhatsApp para não correr o risco de perder esta aula."),
-  // aceite do WhatsApp: "aviso" = frase junto do botão, vale para todos; "caixa" = caixa opcional para marcar
-  consentMode: text("consent_mode").notNull().default("aviso"),
+  // aceite do WhatsApp: "caixa" = caixa já marcada, quem não quiser desmarca; "aviso" = frase junto do botão, vale para todos
+  consentMode: text("consent_mode").notNull().default("caixa"),
   noticeText: text("notice_text").notNull().default("Ao se inscrever, você aceita receber da Universidade Reiki o link e os avisos desta aula por WhatsApp e e-mail."),
   // botão de WhatsApp para tirar dúvida na hora da oferta (sem número, não aparece)
   supportWhatsapp: text("support_whatsapp").notNull().default(""),

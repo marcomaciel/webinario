@@ -68,8 +68,8 @@ Vale ligar o "Continue Watching" do VTurb, para quem sai no meio retomar de onde
 4. Os outros marcos viram tags para os follow-ups: `{slug}-lembrete` (no horário que a pessoa escolheu: use para
    mandar o link no WhatsApp), `-abriu`, `-play`, `-25`, `-50`, `-75`, `-100`, `-oferta`, `-clicou`, `-perguntou`,
    `-nao-abriu` (depois do prazo configurado sem abrir, contado a partir do lembrete se houver) e `-replay-abriu`.
-   Aceite do WhatsApp por webinário: "aviso no formulário" (padrão; frase abaixo do botão, vale para todos os inscritos
-   pela página) ou "caixa para marcar" (só quem marca). Quem aceitou recebe `{slug}-aceita-whatsapp` (junto com
+   Aceite do WhatsApp por webinário: "caixa já marcada" (padrão; quem não quiser desmarca) ou "só aviso no formulário"
+   (frase abaixo do botão, vale para todos os inscritos pela página). Quem aceitou recebe `{slug}-aceita-whatsapp` (junto com
    `link-pronto`) e `{slug}-lembrete-whatsapp` (junto com `lembrete`). Ligue as automações de WhatsApp nessas duas tags
    e as de e-mail em `link-pronto` e `lembrete`. Data e texto do aceite ficam gravados na inscrição.
 6. Botão "tirar dúvida no WhatsApp" junto da oferta: aparece se o webinário tiver número de atendimento; quem clica

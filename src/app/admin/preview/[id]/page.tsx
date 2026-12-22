@@ -4,7 +4,6 @@ import { db, schema } from "@/db";
 import { LessonView } from "@/components/LessonView";
 import { RegistrationView } from "@/components/public/RegistrationView";
 import { requireAdmin } from "@/lib/session";
-import { SAMPLE_TESTIMONIALS } from "@/lib/preview-samples";
 
 export const dynamic = "force-dynamic";
 
@@ -19,15 +18,5 @@ export default async function Preview({ params, searchParams }: P) {
   if (modo === "inscricao") return <RegistrationView w={w} utm={{}} preview />;
   if (!w.lessonVturbPlayer) return <main className="wrap"><div className="notice">Cole o embed do VTurb e salve antes de pré-visualizar.</div></main>;
   const mode = modo === "replay" ? "replay" : "aula";
-  // campo de depoimentos vazio: só aqui, mostra modelos para ver o layout (a página pública não mostra o bloco)
-  const samples = !w.testimonials.length;
-  return (
-    <LessonView
-      webinar={samples ? { ...w, testimonials: SAMPLE_TESTIMONIALS } : w}
-      mode={mode}
-      registration={null}
-      preview
-      previewNote={samples ? "Depoimentos são modelos só desta pré-visualização: na página real o bloco não aparece até você preencher." : undefined}
-    />
-  );
+  return <LessonView webinar={w} mode={mode} registration={null} preview />;
 }

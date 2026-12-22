@@ -64,6 +64,13 @@
       "when": 1797969058335,
       "tag": "0008_whatsapp_aviso_duvida",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797969482138,
+      "tag": "0009_aceite_caixa_marcada",
+      "breakpoints": true
     }
   ]
 }

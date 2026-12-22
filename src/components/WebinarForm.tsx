@@ -218,7 +218,7 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           <S
             name="consentMode"
             label="Aceite do WhatsApp"
-            options={{ aviso: "Aviso no formulário (vale para todos os inscritos)", caixa: "Caixa para marcar (só quem marcar)" }}
+            options={{ caixa: "Caixa já marcada (quem não quiser desmarca)", aviso: "Só aviso no formulário (vale para todos os inscritos)" }}
           />
           <T
             name="noticeText"
@@ -228,8 +228,8 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           />
           <T
             name="consentText"
-            label="Texto da caixa (modo caixa)"
-            hint={`Só quem marcar recebe a tag ${slug || "{slug}"}-aceita-whatsapp (e ${slug || "{slug}"}-lembrete-whatsapp no horário escolhido). O e-mail vai para todos.`}
+            label="Texto da caixa (modo caixa, já vem marcada)"
+            hint={`Quem deixar marcada recebe a tag ${slug || "{slug}"}-aceita-whatsapp (e ${slug || "{slug}"}-lembrete-whatsapp no horário escolhido). O e-mail vai para todos.`}
             rows={2}
           />
           <C name="remindersEnabled" label="Oferecer horários para assistir depois (além de assistir agora)" />

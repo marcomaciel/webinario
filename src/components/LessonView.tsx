@@ -10,7 +10,6 @@ type Props = {
   mode: "aula" | "replay";
   registration: Registration | null; // null = pré-visualização (não grava nada)
   preview?: boolean;
-  previewNote?: string;
 };
 
 /**
@@ -21,7 +20,7 @@ type Props = {
  * o painel lateral vira a oferta, sem cobrir o vídeo. Celular: tudo em coluna, oferta logo abaixo do vídeo.
  * O rastreamento fica em /tracker.js.
  */
-export function LessonView({ webinar: w, mode, registration: r, preview, previewNote }: Props) {
+export function LessonView({ webinar: w, mode, registration: r, preview }: Props) {
   const isReplay = mode === "replay";
   const account = isReplay && w.replayVturbPlayer ? w.replayVturbAccount : w.lessonVturbAccount;
   const player = isReplay && w.replayVturbPlayer ? w.replayVturbPlayer : w.lessonVturbPlayer;
@@ -46,7 +45,7 @@ export function LessonView({ webinar: w, mode, registration: r, preview, preview
 
   return (
     <Shell w={w}>
-      {preview && <div className="preview-bar">Pré-visualização ({mode}): nada é gravado nem enviado à Leadlovers.{previewNote && <> {previewNote}</>}</div>}
+      {preview && <div className="preview-bar">Pré-visualização ({mode}): nada é gravado nem enviado à Leadlovers.</div>}
       <main className="pub-main lesson">
         <header className="lesson-head">
           <span className="kicker">{isReplay ? "Replay da aula" : "Sua aula"}</span>
