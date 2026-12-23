@@ -127,3 +127,13 @@ npm run db:generate      # depois de mudar src/db/schema.ts
 
 `/admin/whatsapp` (menu "Teste WhatsApp"): lista os números da conta (`GET /zaplovers/numbers`), os templates aprovados do número escolhido e envia uma mensagem de teste (texto ou template) com `POST /zaplovers/sendmessage`, mostrando o pedido e a resposta crua (token sempre mascarado). Só chama a Leadlovers no clique. Serve para descobrir se a conta envia texto ou só template antes de usar no lembrete.
 
+## WhatsApp enviado pelo app (boas-vindas e lembrete)
+
+No cadastro do webinário, "WhatsApp enviado pelo app": número que envia, template aprovado de boas-vindas e de lembrete (lista de `GET /zaplovers/templates`, só `APPROVED`) e, para cada variável, de onde vem o valor (primeiro nome, nome, título, horário no fuso do aparelho da pessoa, link pessoal ou texto fixo). Variável do corpo `{{n}}` vai em `Fields` com a chave `"n"`; do cabeçalho de texto, `"header.n"` (formato documentado na API nova da Leadlovers; o sendmessage antigo não documenta as chaves). Templates com cabeçalho de mídia ou botão com variável aparecem desabilitados.
+
+- Boas-vindas: logo depois da inscrição, só para quem aceitou o WhatsApp.
+- Lembrete: 10 minutos antes do horário escolhido, só para quem aceitou e ainda não abriu a aula; quem escolheu "Agora" não recebe. Se só conseguir sair depois do horário, não sai.
+- Sem template escolhido, nada é enviado. Nunca duplica: a inscrição guarda quando cada mensagem saiu.
+- Recusa da Leadlovers/Meta falha o job na hora (sem novas tentativas) com pedido e resposta em Integrações, e gera alerta. Sem resposta ou erro 5xx: tenta de novo.
+- As tags `-aceita-whatsapp` e `-lembrete-whatsapp` continuam: não ligue automação de WhatsApp nelas se usar estes envios.
+

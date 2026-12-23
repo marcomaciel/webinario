@@ -1,5 +1,6 @@
 "use server";
 
+import { safeTimeZone } from "@/lib/whatsapp";
 import { headers } from "next/headers";
 import { raiseAlert } from "@/lib/alerts";
 import { checkFormToken } from "@/lib/formtoken";
@@ -66,6 +67,7 @@ export async function signup(prev: SignupState, fd: FormData): Promise<SignupSta
     consent: w.consentMode === "caixa" ? !!fd.get("consent") : true,
     consentText: w.consentMode === "caixa" ? w.consentText : w.noticeText,
     reminderAt,
+    timeZone: safeTimeZone(get("tz")) === get("tz") ? get("tz") : "",
     utm: pickUtm((k) => get(k)),
   });
 

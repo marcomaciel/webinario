@@ -26,7 +26,14 @@ export function SignupForm({ slug, token, utm, consentText, consentMode, noticeT
   const [when, setWhen] = useState("agora");
   const f = state.fields ?? {};
   const [country, setCountry] = useState(() => COUNTRIES.find((c) => c.ddi === f.ddi)?.code ?? "BR");
+  const [tz, setTz] = useState("");
   const c = COUNTRIES.find((x) => x.code === country) ?? COUNTRIES[0];
+
+  useEffect(() => {
+    try {
+      setTz(Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+    } catch {}
+  }, []);
 
   useEffect(() => {
     if (f.ddi) return;
@@ -103,6 +110,7 @@ export function SignupForm({ slug, token, utm, consentText, consentMode, noticeT
         </fieldset>
       )}
       <input type="hidden" name="when" value={when} />
+      <input type="hidden" name="tz" value={tz} />
 
       {consentMode === "caixa" && (
         <label className="consent">

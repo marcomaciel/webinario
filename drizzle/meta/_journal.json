@@ -78,6 +78,13 @@
       "when": 1797970539205,
       "tag": "0010_sala_de_espera",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798031791894,
+      "tag": "0011_whatsapp_direto",
+      "breakpoints": true
     }
   ]
 }

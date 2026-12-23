@@ -25,7 +25,7 @@ export default async function Integracoes({ searchParams }: P) {
           {jobs.map((j) => (
             <tr key={j.id}>
               <td>{j.id}</td>
-              <td>{j.type === "ll.link" ? "link + link-pronto" : "tag"}</td>
+              <td>{j.type === "ll.link" ? "link + link-pronto" : j.type === "wa.send" ? `WhatsApp ${String((j.payload as { kind?: string }).kind ?? "")}` : "tag"}</td>
               <td><pre className="small">{JSON.stringify(j.payload)}</pre></td>
               <td><span className={`badge ${j.status}`}>{j.status}</span></td>
               <td>{j.attempts}</td>

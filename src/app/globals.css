@@ -198,3 +198,7 @@ details.faq p { margin: 10px 0 0; color: var(--ink-2); }
 .wa-test .row label { display:inline-flex; gap: 6px; align-items:center; margin-right: 14px; }
 .wa-test button { justify-self: start; }
 pre.raw { background:#f6f5f8; border:1px solid #e7e5eb; border-radius: 8px; padding: 10px; max-height: 320px; overflow:auto; white-space: pre-wrap; word-break: break-all; }
+.wa-templates { display:grid; gap: 14px; }
+.wa-msg { display:grid; gap: 8px; border:1px solid #e7e5eb; border-radius: 10px; padding: 12px; }
+.wa-var { display:grid; grid-template-columns: 130px 1fr 1fr; gap: 8px; align-items:center; }
+.wa-var span { font-size: .85rem; }

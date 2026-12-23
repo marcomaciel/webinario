@@ -11,6 +11,7 @@ import { getSession, requireAdmin } from "@/lib/session";
 import { setSetting, SETTING_KEYS } from "@/lib/settings";
 import { parseWebinar, valuesFromForm, type WebinarFormValues } from "@/lib/webinar-form";
 import * as ll from "@/lib/leadlovers";
+import { parseTemplates, type WaTemplateInfo } from "@/lib/whatsapp";
 
 export async function login(_: { error?: string; email?: string } | undefined, fd: FormData) {
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
@@ -190,4 +191,24 @@ export async function llWhatsappSend(input: {
   }
   const r = await ll.rawCall("POST", "/zaplovers/sendmessage", {}, body);
   return { ...r, request: JSON.stringify(body, null, 2) };
+}
+
+/** Números e templates aprovados para o cadastro do webinário (WhatsApp direto). */
+export async function loadWaOptions(sender = ""): Promise<{ numbers?: string[]; templates?: WaTemplateInfo[]; error?: string }> {
+  await requireAdmin();
+  const p = digits(sender);
+  const r = p ? await ll.rawCall("GET", "/zaplovers/templates", { senderPhone: p }) : await ll.rawCall("GET", "/zaplovers/numbers");
+  if (r.status !== 200) return { error: `Leadlovers respondeu ${r.status ? `HTTP ${r.status}` : "sem conexão"}: ${r.text.slice(0, 300)}` };
+  let data: unknown;
+  try {
+    data = JSON.parse(r.text);
+  } catch {
+    return { error: `Resposta inesperada: ${r.text.slice(0, 300)}` };
+  }
+  if (p) return { templates: parseTemplates(data).filter((t) => t.status.toUpperCase() === "APPROVED") };
+  const list = ((data as { Numbers?: unknown[] })?.Numbers ?? []) as unknown[];
+  const numbers = list
+    .map((n) => digits(typeof n === "object" && n ? ((n as Record<string, unknown>).Phone ?? (n as Record<string, unknown>).phone ?? "") : n))
+    .filter((n) => n.length >= 10);
+  return { numbers };
 }

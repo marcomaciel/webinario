@@ -3,6 +3,7 @@
 import { createContext, useActionState, useContext, useState } from "react";
 import { saveWebinar, type SaveState } from "@/app/admin/actions";
 import { LeadloversTarget } from "./LeadloversTarget";
+import { WhatsappTemplates } from "./WhatsappTemplates";
 import { slugify } from "@/lib/slug";
 import { FONTS, type WebinarFormValues } from "@/lib/webinar-form";
 
@@ -370,6 +371,16 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           só recebe o link da aula e as tags.
         </p>
         <LeadloversTarget machine={v.llMachineCode ?? ""} sequence={v.llSequenceCode ?? ""} level={v.llLevelCode ?? ""} errors={err} />
+      </fieldset>
+
+      <fieldset>
+        <legend>WhatsApp enviado pelo app (template aprovado)</legend>
+        <p className="hint" style={{ marginTop: 0, gridColumn: "1 / -1" }}>
+          Boas-vindas e lembrete saem na hora exata pela API da Leadlovers, sem depender de automação. Sem template escolhido, nada é
+          enviado. As tags {slug || "{slug}"}-aceita-whatsapp e {slug || "{slug}"}-lembrete-whatsapp continuam sendo aplicadas: se usar
+          estes envios, não ligue automação de WhatsApp nessas tags, senão a pessoa recebe duas vezes. Falhas aparecem em Integrações.
+        </p>
+        <WhatsappTemplates sender={v.waSender ?? ""} welcome={v.waWelcome ?? ""} reminder={v.waReminder ?? ""} errors={err} />
       </fieldset>
 
       {id && (

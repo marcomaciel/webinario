@@ -17,6 +17,7 @@ export type RegisterInput = {
   consent?: boolean;
   consentText?: string;
   reminderAt?: Date | null;
+  timeZone?: string;
   utm?: Partial<Utm>;
 };
 
@@ -94,11 +95,14 @@ export async function register(webinar: Webinar, input: RegisterInput) {
       const [updated] = await db
         .update(schema.registrations)
         .set({
-          ...(newReminder ? { reminderAt: input.reminderAt, reminderSentAt: null } : {}),
+          ...(newReminder ? { reminderAt: input.reminderAt, reminderSentAt: null, waReminderAt: null } : {}),
           ...(newConsent ? { consentAt: input.consent ? new Date() : null, consentText: input.consent ? (input.consentText ?? null) : null } : {}),
         })
         .where(eq(schema.registrations.id, last.id))
         .returning();
+      if (updated.consentAt && !updated.waWelcomeAt && webinar.waWelcome && webinar.waSender && newConsent) {
+        await enqueue("wa.send", { registrationId: updated.id, kind: "boas-vindas" });
+      }
       return { registration: updated, lead, created: false };
     }
     return { registration: last, lead, created: false };
@@ -124,6 +128,7 @@ export async function register(webinar: Webinar, input: RegisterInput) {
             consentAt: input.consent ? new Date() : null,
             consentText: input.consent ? (input.consentText ?? null) : null,
             reminderAt: input.reminderAt ?? null,
+            timeZone: input.timeZone ?? "",
             ...utmColumns(input.utm),
           })
           .returning();
@@ -135,6 +140,9 @@ export async function register(webinar: Webinar, input: RegisterInput) {
   });
 
   await enqueue("ll.link", { registrationId: registration.id, removeOldTags: reinscription });
+  if (registration.consentAt && webinar.waWelcome && webinar.waSender) {
+    await enqueue("wa.send", { registrationId: registration.id, kind: "boas-vindas" });
+  }
   return { registration, lead, created: true };
 }
 

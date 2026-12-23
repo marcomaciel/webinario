@@ -1,3 +1,4 @@
+import type { WaTemplateConfig } from "../lib/whatsapp";
 import {
   pgTable,
   serial,
@@ -66,7 +67,11 @@ export const webinars = pgTable("webinars", {
   supportButtonLabel: text("support_button_label").notNull().default("Tirar dúvida no WhatsApp"),
   supportMessage: text("support_message").notNull().default(""),
   remindersEnabled: boolean("reminders_enabled").notNull().default(true),
-  waitingRoom: boolean("waiting_room").notNull().default(true), // quem abre o link antes do horário escolhido vê a contagem
+  waitingRoom: boolean("waiting_room").notNull().default(true),
+  // WhatsApp direto (template aprovado, POST /zaplovers/sendmessage). Sem template: não envia.
+  waSender: text("wa_sender").notNull().default(""),
+  waWelcome: jsonb("wa_welcome").$type<WaTemplateConfig | null>(),
+  waReminder: jsonb("wa_reminder").$type<WaTemplateConfig | null>(), // quem abre o link antes do horário escolhido vê a contagem
   reminderTimes: jsonb("reminder_times").$type<string[]>().notNull().default(["20:00"]), // horários diários oferecidos na inscrição
   reminderOptions: integer("reminder_options").notNull().default(2), // quantos horários mostrar além de "Agora"
 
@@ -131,6 +136,9 @@ export const registrations = pgTable(
     consentText: text("consent_text"), // texto que a pessoa viu ao aceitar
     reminderAt: timestamp("reminder_at", { withTimezone: true }), // em UTC; escolhido no fuso do aparelho
     reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
+    timeZone: text("time_zone").notNull().default(""), // fuso do aparelho na inscrição (para escrever o horário)
+    waWelcomeAt: timestamp("wa_welcome_at", { withTimezone: true }), // WhatsApp de boas-vindas enviado
+    waReminderAt: timestamp("wa_reminder_at", { withTimezone: true }), // WhatsApp de lembrete enviado
     offerReachedAt: timestamp("offer_reached_at", { withTimezone: true }),
     utmSource: text("utm_source").notNull().default(""),
     utmMedium: text("utm_medium").notNull().default(""),

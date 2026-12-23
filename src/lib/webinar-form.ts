@@ -2,6 +2,7 @@ import type { AccessMode, Webinar, WebinarStatus } from "@/db/schema";
 import { isValidSlug, slugify } from "./slug";
 import { parseVturbEmbed, playerScriptUrl } from "./vturb";
 import { parseTime } from "./slots";
+import { parseTemplateConfig } from "./whatsapp";
 
 /** Valores do formulário como texto (o que vai nos inputs). */
 export type WebinarFormValues = Record<string, string>;
@@ -84,6 +85,9 @@ export function valuesFromWebinar(w?: Partial<Webinar>): WebinarFormValues {
     consentText: x.consentText ?? "Sim, quero ser avisado(a) no WhatsApp para não correr o risco de perder esta aula.",
     remindersEnabled: x.remindersEnabled === false ? "" : "on",
     waitingRoom: x.waitingRoom === false ? "" : "on",
+    waSender: x.waSender ?? "",
+    waWelcome: x.waWelcome ? JSON.stringify(x.waWelcome) : "",
+    waReminder: x.waReminder ? JSON.stringify(x.waReminder) : "",
     consentMode: x.consentMode ?? "caixa",
     noticeText: x.noticeText ?? "Ao se inscrever, você aceita receber da Universidade Reiki o link e os avisos desta aula por WhatsApp e e-mail.",
     supportWhatsapp: x.supportWhatsapp ?? "",
@@ -266,6 +270,13 @@ export function parseWebinar(v: WebinarFormValues): { data?: WebinarData; errors
     if (v.replayShowOffer && !checkoutUrl) e.checkoutUrl ??= "O replay mostra o botão: informe o checkout.";
   }
 
+  const waSender = (v.waSender ?? "").replace(/\D/g, "");
+  const waWelcome = parseTemplateConfig(v.waWelcome);
+  const waReminder = parseTemplateConfig(v.waReminder);
+  if (waWelcome.error) e.waWelcome = waWelcome.error;
+  if (waReminder.error) e.waReminder = waReminder.error;
+  if ((waWelcome.config || waReminder.config) && !waSender) e.waSender = "Escolha o número que envia.";
+
   if (Object.keys(e).length) return { errors: e };
   return {
     errors: e,
@@ -307,6 +318,9 @@ export function parseWebinar(v: WebinarFormValues): { data?: WebinarData; errors
       consentText: v.consentText.trim() || "Sim, quero ser avisado(a) no WhatsApp para não correr o risco de perder esta aula.",
       remindersEnabled: !!v.remindersEnabled,
       waitingRoom: !!v.waitingRoom,
+      waSender,
+      waWelcome: waWelcome.config,
+      waReminder: waReminder.config,
       consentMode: v.consentMode === "aviso" ? "aviso" : "caixa",
       noticeText: (v.noticeText ?? "").trim() || "Ao se inscrever, você aceita receber da Universidade Reiki o link e os avisos desta aula por WhatsApp e e-mail.",
       supportWhatsapp,

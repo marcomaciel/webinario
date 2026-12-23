@@ -5,6 +5,7 @@ import { parseVturbEmbed } from "../src/lib/vturb.ts";
 import { isValidCode, newCode } from "../src/lib/codes.ts";
 import { nextSlots, parseTime } from "../src/lib/slots.ts";
 import { composePhone } from "../src/lib/phone.ts";
+import { buildFields, formatWhen, parseTemplates, sendResult } from "../src/lib/whatsapp.ts";
 
 const EMBED = `<vturb-smartplayer id="vid-6a11c692745d41ed7058c357" style="display: block; margin: 0 auto; width: 100%; "></vturb-smartplayer> <script type="text/javascript"> var s=document.createElement("script"); s.src="https://scripts.converteai.net/cddf086f-b911-45e1-9f27-40bc790eda73/players/6a11c692745d41ed7058c357/v4/player.js", s.async=!0,document.head.appendChild(s); </script>`;
 
@@ -77,3 +78,23 @@ test("WhatsApp com país", () => {
   assert.equal(composePhone("55", "123"), null);
 });
 
+
+test("WhatsApp: variáveis do template, valores e resposta do envio", () => {
+  const [t, img] = parseTemplates({ templates: [
+    { id: "9", name: "aula", language: "pt_BR", status: "APPROVED", components: [{ type: "HEADER", format: "TEXT", text: "Oi {{1}}" }, { type: "BODY", text: "{{2}} e {{1}}, link {{3}}" }] },
+    { id: "8", name: "img", components: [{ type: "HEADER", format: "IMAGE" }, { type: "BODY", text: "x" }] },
+  ] });
+  assert.deepEqual(t.vars.map((v) => v.key), ["header.1", "1", "2", "3"]);
+  assert.ok(img.unsupported);
+  const now = new Date("2026-12-23T15:00:00Z");
+  assert.equal(formatWhen(new Date("2026-12-23T23:00:00Z"), "America/Sao_Paulo", now), "hoje às 20:00");
+  assert.equal(formatWhen(new Date("2026-12-24T20:00:00Z"), "Europe/Lisbon", now), "amanhã às 20:00");
+  assert.equal(formatWhen(null, "", now), "agora");
+  const f = buildFields(
+    { templateId: "9", name: "aula", language: "pt_BR", vars: [{ key: "1", label: "", source: "primeiro_nome" }, { key: "2", label: "", source: "fixo", text: "Kátia" }, { key: "3", label: "", source: "link" }] },
+    { name: " Maria  Silva", title: "Aula", reminderAt: null, timeZone: "", link: "https://x/a?id=1" },
+  );
+  assert.deepEqual(f, { "1": "Maria", "2": "Kátia", "3": "https://x/a?id=1" });
+  assert.equal(sendResult({ error: null, Messages: [{ success: true, messageId: "wamid.1", error: null }] }).ok, true);
+  assert.equal(sendResult({ error: null, Messages: [{ success: false, error: "(#131026)" }] }).ok, false);
+});

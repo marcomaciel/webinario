@@ -5,13 +5,19 @@ import * as ll from "./leadlovers";
 import { raiseAlert, errorText } from "./alerts";
 import { appUrl, getSetting, SETTING_KEYS } from "./settings";
 import { allMarksFor, tagFor } from "./tags";
+import { buildFields, sendResult } from "./whatsapp";
 
 export type JobPayloads = {
   /** Grava o link pessoal no campo dinâmico e aplica {slug}-link-pronto (dispara as boas-vindas). */
   "ll.link": { registrationId: number; removeOldTags?: boolean };
   /** Aplica uma tag ao lead. */
   "ll.tag": { email: string; tag: string };
+  /** WhatsApp direto por template: boas-vindas (na inscrição) ou lembrete (antes do horário). */
+  "wa.send": { registrationId: number; kind: "boas-vindas" | "lembrete" };
 };
+
+/** Erro que não adianta repetir (a Leadlovers recusou): o job falha na hora, sem novas tentativas. */
+export class PermanentJobError extends Error {}
 export type JobType = keyof JobPayloads;
 
 const MAX_ATTEMPTS = 5;
@@ -76,6 +82,55 @@ async function runJob(job: Job): Promise<void> {
       await ll.upsertLead({ email: p.email, tags: [p.tag] });
       return;
     }
+    case "wa.send": {
+      const p = job.payload as JobPayloads["wa.send"];
+      const [row] = await db
+        .select({ r: schema.registrations, l: schema.leads, w: schema.webinars })
+        .from(schema.registrations)
+        .innerJoin(schema.leads, eq(schema.leads.id, schema.registrations.leadId))
+        .innerJoin(schema.webinars, eq(schema.webinars.id, schema.registrations.webinarId))
+        .where(eq(schema.registrations.id, p.registrationId));
+      if (!row || !row.r.active || !row.r.consentAt) return;
+      const reminder = p.kind === "lembrete";
+      if (reminder ? row.r.waReminderAt : row.r.waWelcomeAt) return; // já enviado: nunca duplica
+      const config = reminder ? row.w.waReminder : row.w.waWelcome;
+      if (!config || !row.w.waSender) return; // template tirado do painel depois de agendar
+      if (!row.l.phone) throw new PermanentJobError("Lead sem WhatsApp");
+      // lembrete que só conseguiria sair depois do horário escolhido não serve mais
+      if (reminder && row.r.reminderAt && Date.now() > row.r.reminderAt.getTime()) {
+        throw new PermanentJobError("Lembrete não enviado: o horário escolhido já passou");
+      }
+      const body = {
+        From: row.w.waSender,
+        To: row.l.phone,
+        Type: "Template",
+        TemplateId: config.templateId,
+        Fields: buildFields(config, {
+          name: row.l.name,
+          title: row.w.title,
+          reminderAt: row.r.reminderAt,
+          timeZone: row.r.timeZone,
+          link: `${await appUrl()}/${row.w.slug}?id=${row.r.code}`,
+        }),
+      };
+      const res = await ll.rawCall("POST", "/zaplovers/sendmessage", {}, body);
+      let data: unknown = null;
+      try {
+        data = JSON.parse(res.text);
+      } catch {}
+      const out = res.status === 200 ? sendResult(data) : { ok: false, error: `HTTP ${res.status}` };
+      if (!out.ok) {
+        const detail = `WhatsApp ${p.kind} (${config.name}) recusado: ${out.error}\nEnviado: ${JSON.stringify(body)}\nResposta: ${res.text.slice(0, 1500)}`;
+        // sem resposta ou erro do servidor: tenta de novo; recusa da Leadlovers/Meta: não adianta repetir
+        if (res.status === 0 || res.status >= 500) throw new Error(detail);
+        throw new PermanentJobError(detail);
+      }
+      await db
+        .update(schema.registrations)
+        .set(reminder ? { waReminderAt: new Date() } : { waWelcomeAt: new Date() })
+        .where(eq(schema.registrations.id, row.r.id));
+      return;
+    }
     default:
       throw new Error(`Tipo de job desconhecido: ${job.type}`);
   }
@@ -107,7 +162,7 @@ export async function processDueJobs(limit = 20): Promise<number> {
         .where(eq(schema.jobs.id, job.id));
     } catch (err) {
       const attempts = job.attempts + 1;
-      const failed = attempts >= MAX_ATTEMPTS;
+      const failed = attempts >= MAX_ATTEMPTS || err instanceof PermanentJobError;
       const delayMin = BACKOFF_MIN[Math.min(attempts - 1, BACKOFF_MIN.length - 1)];
       await db
         .update(schema.jobs)
@@ -122,7 +177,7 @@ export async function processDueJobs(limit = 20): Promise<number> {
       if (failed) {
         await raiseAlert(
           `job-falhou:${job.type}`,
-          `Integração com a Leadlovers falhou após ${MAX_ATTEMPTS} tentativas`,
+          err instanceof PermanentJobError ? "A Leadlovers recusou um envio" : `Integração com a Leadlovers falhou após ${MAX_ATTEMPTS} tentativas`,
           `Job #${job.id} (${job.type}) ${JSON.stringify(job.payload)}\n${errorText(err)}`,
         );
       }
@@ -183,6 +238,7 @@ export async function sendReminders(): Promise<void> {
     await db.insert(schema.events).values({ registrationId: r.id, kind: "lembrete" }).onConflictDoNothing();
     await enqueue("ll.tag", { email: l.email, tag: tagFor(w.slug, "lembrete") });
     if (r.consentAt) await enqueue("ll.tag", { email: l.email, tag: tagFor(w.slug, "lembrete-whatsapp") });
+    if (r.consentAt && w.waReminder && w.waSender) await enqueue("wa.send", { registrationId: r.id, kind: "lembrete" });
   }
 }
 
