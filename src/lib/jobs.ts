@@ -214,7 +214,7 @@ export async function tagNotOpened(): Promise<void> {
 }
 
 /** Minutos de antecedência do lembrete: compensa atraso de e-mail e WhatsApp. A inscrição só oferece horários a 60+ minutos. */
-export const REMINDER_LEAD_MINUTES = 10;
+export const REMINDER_LEAD_MINUTES = 10; // o modelo webinario_lembrete_aula diz "10 minutos" (docs/modelos-whatsapp.md): mudar um exige mudar o outro
 
 /** Lembrete antes do horário escolhido: {slug}-lembrete (e-mail, todos) e {slug}-lembrete-whatsapp (só quem aceitou). */
 export async function sendReminders(): Promise<void> {
