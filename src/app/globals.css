@@ -209,8 +209,15 @@ pre.raw { background:#f6f5f8; border:1px solid #e7e5eb; border-radius: 8px; padd
 .wa-btn { display:inline-block; border:1px solid #d7d3dc; border-radius: 999px; padding: 1px 10px; color: var(--ink, #222); }
 .wa-var-note { grid-column: 1 / -1; }
 .import-summary { margin: 0; padding-left: 18px; display:grid; gap: 6px; }
-.export-box { display:flex; gap: 12px; align-items:center; flex-wrap: wrap; margin: 4px 0 18px; }
 .choices { display:grid; gap: 8px; }
 .choices label, label.choice { display:flex !important; gap: 8px; align-items:center; }
 .choices label input, label.choice input { width:auto; margin:0; }
 button:disabled { opacity: .5; cursor: not-allowed; }
+.head-links { display:grid; justify-items:end; gap: 6px; padding-top: 6px; }
+details.menu { position: relative; }
+details.menu summary { cursor:pointer; color: var(--accent); list-style: none; font-size: .95rem; }
+details.menu summary::-webkit-details-marker { display:none; }
+details.menu summary::after { content: " ▾"; font-size: .8em; }
+.menu-pop { position:absolute; right:0; top: calc(100% + 6px); z-index: 20; background:#fff; border:1px solid #e7e5eb; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.08); padding: 6px; display:grid; min-width: 300px; }
+.menu-pop a { display:grid; gap:2px; padding: 8px 10px; border-radius: 8px; text-decoration:none; color: inherit; }
+.menu-pop a:hover { background:#f6f5f8; }

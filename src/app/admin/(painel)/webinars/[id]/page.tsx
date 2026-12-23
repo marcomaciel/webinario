@@ -15,17 +15,22 @@ export default async function EditWebinar({ params, searchParams }: P) {
   if (!w) notFound();
   return (
     <>
-      <div className="row" style={{ justifyContent: "space-between" }}>
+      <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
         <h2>{w.title}</h2>
-        <Link href={`/admin/webinars/${w.id}/resultados`}>Resultados →</Link>
+        <div className="head-links">
+          <Link href={`/admin/webinars/${w.id}/resultados`}>Resultados →</Link>
+          <details className="menu">
+            <summary>Exportar</summary>
+            <div className="menu-pop">
+              <a href={`/admin/webinars/${w.id}/exportar`}>Só o cadastro (JSON)</a>
+              <a href={`/admin/webinars/${w.id}/exportar?inscritos=1`}>
+                Cadastro, inscritos e histórico (JSON)
+                <span className="hint">Tem dados pessoais: nome, e-mail e WhatsApp. Guarde com cuidado.</span>
+              </a>
+            </div>
+          </details>
+        </div>
       </div>
-      <form className="export-box" method="get" action={`/admin/webinars/${w.id}/exportar`}>
-        <button className="secondary">Exportar JSON</button>
-        <label className="hint">
-          <input type="checkbox" name="inscritos" value="1" /> Incluir inscritos e histórico (o arquivo passa a ter dados pessoais:
-          nome, e-mail e WhatsApp; guarde com cuidado)
-        </label>
-      </form>
       <WebinarForm
         id={w.id}
         initial={valuesFromWebinar(w)}
