@@ -137,3 +137,7 @@ No cadastro do webinário, "WhatsApp enviado pelo app": número que envia, templ
 - Recusa da Leadlovers/Meta falha o job na hora (sem novas tentativas) com pedido e resposta em Integrações, e gera alerta. Sem resposta ou erro 5xx: tenta de novo.
 - As tags `-aceita-whatsapp` e `-lembrete-whatsapp` continuam: não ligue automação de WhatsApp nelas se usar estes envios.
 
+## Teste de e-mail por sequência (API nova da Leadlovers)
+
+`/admin/email-sequencia` (menu "Teste e-mail"): verifica se o token vale na API nova (`api.leadlovers.com`, cabeçalho `x-api-token`; se não valer, use `LEADLOVERS_API_TOKEN`), busca o lead pelo e-mail, escolhe máquina, sequência e nível e, no clique, copia (`POST /leads/machine`, não tira de nenhuma máquina) ou move dentro da mesma máquina (`POST /leads/move`, troca a sequência ali). Mostra a hora de cada pedido, a resposta crua, o estado da ação (`GET /bulk-actions/:id`, citado na documentação mas fora da lista de rotas) e onde o lead está. Serve para medir o atraso antes de usar no lembrete por e-mail.
+

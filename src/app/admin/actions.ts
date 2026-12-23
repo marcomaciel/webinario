@@ -212,3 +212,56 @@ export async function loadWaOptions(sender = ""): Promise<{ numbers?: string[]; 
     .filter((n) => n.length >= 10);
   return { numbers };
 }
+
+// ---- Teste de e-mail por sequência (API nova). Só roda no clique. ----
+
+export type NewApiResult = RawResult & { at: string };
+
+export async function llSeqTest(
+  op: "token" | "lead" | "sequences" | "copy" | "move" | "action" | "where",
+  p: { email?: string; machineId?: string; sequenceId?: string; level?: string; leadId?: string; actionId?: string } = {},
+): Promise<NewApiResult> {
+  await requireAdmin();
+  const at = new Date().toISOString();
+  const n = (v: unknown) => (/^\d+$/.test(String(v ?? "")) ? Number(v) : NaN);
+  const done = async (method: string, path: string, body?: unknown): Promise<NewApiResult> => ({
+    ...(await ll.rawCallNew(method, path, body)),
+    at,
+    request: `${method} ${path}${body ? `\n${JSON.stringify(body, null, 2)}` : ""}`,
+  });
+  switch (op) {
+    case "token":
+      return done("GET", "/machines/");
+    case "lead": {
+      const email = String(p.email ?? "").trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(email)) return { status: 0, text: "Informe um e-mail válido.", at };
+      return done("POST", "/leads/search", { page: 1, pageSize: 10, filters: { staticFields: { email: [email] } }, fields: { include: ["machines"] } });
+    }
+    case "sequences":
+      if (Number.isNaN(n(p.machineId))) return { status: 0, text: "Escolha a máquina.", at };
+      return done("GET", `/machines/${n(p.machineId)}/sequences/`);
+    case "copy":
+    case "move": {
+      const machineId = n(p.machineId), sequenceId = n(p.sequenceId), leadId = n(p.leadId);
+      const level = Number(p.level ?? 1);
+      if ([machineId, sequenceId, leadId].some(Number.isNaN) || !Number.isInteger(level)) {
+        return { status: 0, text: "Busque o lead e escolha máquina, sequência e nível.", at };
+      }
+      // copiar: machineFrom null = pega o lead na conta, sem tirar de lugar nenhum.
+      // mover: machineFrom = a própria máquina de destino = troca sequência/nível ali dentro, sem remover da máquina.
+      return done("POST", op === "copy" ? "/leads/machine" : "/leads/move", {
+        machineFrom: op === "copy" ? null : machineId,
+        machineId,
+        sequenceId,
+        level,
+        leadIds: [leadId],
+      });
+    }
+    case "action":
+      if (Number.isNaN(n(p.actionId))) return { status: 0, text: "Sem id da ação.", at };
+      return done("GET", `/bulk-actions/${n(p.actionId)}`);
+    case "where":
+      if (Number.isNaN(n(p.leadId))) return { status: 0, text: "Busque o lead primeiro.", at };
+      return done("GET", `/leads/${n(p.leadId)}/machines`);
+  }
+}

@@ -154,3 +154,22 @@ export async function rawCall(method: string, path: string, query: Record<string
     return { status: 0, text: (err instanceof Error ? err.message : String(err)).split(t).join("***") };
   }
 }
+
+// ---- API nova (https://api.leadlovers.com, OpenAPI em /docs/json): token no cabeçalho x-api-token ----
+// LEADLOVERS_API_TOKEN só se a API nova pedir um token diferente; senão usa o mesmo LEADLOVERS_TOKEN.
+const NEW_BASE = process.env.LEADLOVERS_NEW_API_URL || "https://api.leadlovers.com";
+
+export async function rawCallNew(method: string, path: string, body?: unknown) {
+  const t = process.env.LEADLOVERS_API_TOKEN || token();
+  try {
+    const res = await fetch(`${NEW_BASE}${path}`, {
+      method,
+      headers: { "x-api-token": t, Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(20_000),
+    });
+    return { status: res.status, text: (await res.text()).split(t).join("***") };
+  } catch (err) {
+    return { status: 0, text: (err instanceof Error ? err.message : String(err)).split(t).join("***") };
+  }
+}
