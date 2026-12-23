@@ -380,7 +380,7 @@ export function WebinarForm({ id, initial, hookUrl, appUrl, justCreated }: Props
           enviado. As tags {slug || "{slug}"}-aceita-whatsapp e {slug || "{slug}"}-lembrete-whatsapp continuam sendo aplicadas: se usar
           estes envios, não ligue automação de WhatsApp nessas tags, senão a pessoa recebe duas vezes. Falhas aparecem em Integrações.
         </p>
-        <WhatsappTemplates sender={v.waSender ?? ""} welcome={v.waWelcome ?? ""} reminder={v.waReminder ?? ""} errors={err} />
+        <WhatsappTemplates appUrl={appUrl} sender={v.waSender ?? ""} welcome={v.waWelcome ?? ""} reminder={v.waReminder ?? ""} errors={err} />
       </fieldset>
 
       {id && (

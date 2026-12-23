@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { loadWaOptions } from "@/app/admin/actions";
-import { WA_SOURCES, type WaSource, type WaTemplateConfig, type WaTemplateInfo, type WaVar } from "@/lib/whatsapp";
+import { prefixWarning, WA_SOURCES, type WaSource, type WaTemplateConfig, type WaTemplateInfo, type WaVar } from "@/lib/whatsapp";
 
-type Props = { sender: string; welcome: string; reminder: string; errors: Record<string, string | undefined> };
+type Props = { sender: string; welcome: string; reminder: string; appUrl: string; errors: Record<string, string | undefined> };
 
 function parse(raw: string): WaTemplateConfig | null {
   try {
@@ -16,6 +16,7 @@ function parse(raw: string): WaTemplateConfig | null {
 
 /** Sugestão de valor pela posição: 1 nome, 2 título, 3 horário (boas-vindas) ou link, 4 link. Ajustável no painel. */
 function guess(kind: "welcome" | "reminder", key: string): WaSource {
+  if (key.startsWith("button.")) return "link_final";
   const n = Number(key);
   const order: WaSource[] = kind === "welcome" ? ["primeiro_nome", "titulo", "horario", "link"] : ["primeiro_nome", "titulo", "link"];
   return order[n - 1] ?? "fixo";
@@ -29,7 +30,9 @@ function Message({
   value,
   onChange,
   error,
+  appUrl,
 }: {
+  appUrl: string;
   kind: "welcome" | "reminder";
   title: string;
   hint: string;
@@ -46,7 +49,9 @@ function Message({
     if (!t) return onChange(null);
     const vars: WaVar[] = t.vars.map((v) => {
       const old = value?.vars.find((o) => o.key === v.key);
-      return old ? { ...old, label: v.label } : { key: v.key, label: v.label, source: guess(kind, v.key) };
+      return old
+        ? { ...old, label: v.label, prefix: v.prefix }
+        : { key: v.key, label: v.label, source: guess(kind, v.key), ...(v.prefix ? { prefix: v.prefix } : {}) };
     });
     onChange({ templateId: t.id, name: t.name, language: t.language, vars });
   }
@@ -72,6 +77,15 @@ function Message({
         </select>
       </label>
       {tpl?.body && <pre className="small raw">{tpl.body}</pre>}
+      {tpl && tpl.buttons.length > 0 && (
+        <ul className="wa-buttons">
+          {tpl.buttons.map((b, i) => (
+            <li key={i}>
+              <span className="wa-btn">{b.text}</span> {b.type === "URL" ? `abre ${b.url}` : b.type === "QUICK_REPLY" ? "resposta rápida" : b.type.toLowerCase()}
+            </li>
+          ))}
+        </ul>
+      )}
       {value?.vars.map((v) => (
         <div key={v.key} className="wa-var">
           <span>{v.label}</span>
@@ -81,6 +95,7 @@ function Message({
             ))}
           </select>
           {v.source === "fixo" && <input value={v.text ?? ""} maxLength={250} onChange={(e) => setVar(v.key, { text: e.target.value })} />}
+          {v.source === "link_final" && prefixWarning(v.prefix, appUrl) && <span className="err wa-var-note">{prefixWarning(v.prefix, appUrl)}</span>}
         </div>
       ))}
       {value && value.vars.length === 0 && <span className="hint">Este template não tem variáveis.</span>}
@@ -93,7 +108,7 @@ function Message({
  * Boas-vindas e lembrete no WhatsApp enviados pelo próprio app (template aprovado pela Meta, pela API da Leadlovers).
  * Grava em campos escondidos: waSender, waWelcome e waReminder (JSON).
  */
-export function WhatsappTemplates({ sender: s0, welcome: w0, reminder: r0, errors }: Props) {
+export function WhatsappTemplates({ sender: s0, welcome: w0, reminder: r0, appUrl, errors }: Props) {
   const [sender, setSender] = useState(s0);
   const [welcome, setWelcome] = useState(() => parse(w0));
   const [reminder, setReminder] = useState(() => parse(r0));
@@ -152,6 +167,7 @@ export function WhatsappTemplates({ sender: s0, welcome: w0, reminder: r0, error
         value={welcome}
         onChange={setWelcome}
         error={errors.waWelcome}
+        appUrl={appUrl}
       />
       <Message
         kind="reminder"
@@ -161,6 +177,7 @@ export function WhatsappTemplates({ sender: s0, welcome: w0, reminder: r0, error
         value={reminder}
         onChange={setReminder}
         error={errors.waReminder}
+        appUrl={appUrl}
       />
     </div>
   );

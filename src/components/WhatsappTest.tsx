@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { llWhatsappNumbers, llWhatsappSend, llWhatsappTemplates, type RawResult } from "@/app/admin/actions";
+import { useEffect, useState } from "react";
+import { getWaButtonFormat, llWhatsappNumbers, llWhatsappSend, llWhatsappTemplates, setWaButtonFormat, type RawResult } from "@/app/admin/actions";
+import { messageVars, parseTemplates, WA_BUTTON_FORMATS, type WaButtonFormat } from "@/lib/whatsapp";
 
-type Tpl = { id: string; name: string; status: string; language: string };
 
 function pretty(text: string) {
   try {
@@ -27,19 +27,6 @@ function findNumbers(text: string): string[] {
     walk(JSON.parse(text));
   } catch {}
   return [...out];
-}
-
-function findTemplates(text: string): Tpl[] {
-  try {
-    const d = JSON.parse(text);
-    const arr: unknown[] = Array.isArray(d) ? d : (d?.templates ?? d?.Templates ?? []);
-    return arr.map((t) => {
-      const o = t as Record<string, unknown>;
-      return { id: String(o.id ?? o.Id ?? ""), name: String(o.name ?? o.Name ?? ""), status: String(o.status ?? o.Status ?? ""), language: String(o.language ?? o.Language ?? "") };
-    }).filter((t) => t.id);
-  } catch {
-    return [];
-  }
 }
 
 function Raw({ r, label }: { r: RawResult | null; label: string }) {
@@ -74,7 +61,45 @@ export function WhatsappTest() {
   const [buttonFields, setButtonFields] = useState("");
 
   const numbers = numbersRes ? findNumbers(numbersRes.text) : [];
-  const templates = tplRes ? findTemplates(tplRes.text) : [];
+  const templates = (() => {
+    try {
+      return tplRes ? parseTemplates(JSON.parse(tplRes.text)).filter((t) => t.status.toUpperCase() === "APPROVED") : [];
+    } catch {
+      return [];
+    }
+  })();
+  const tpl = templates.find((t) => t.id === templateId);
+  const [format, setFormat] = useState<WaButtonFormat>("lista");
+  const [appFormat, setAppFormat] = useState<WaButtonFormat | null>(null);
+  const [link, setLink] = useState("");
+  useEffect(() => {
+    getWaButtonFormat().then((f) => {
+      setAppFormat(f);
+      setFormat(f);
+    });
+  }, []);
+
+  /** Monta Fields e ButtonFields do template escolhido no formato escolhido (texto de teste no corpo, link no botão). */
+  function fill(f: WaButtonFormat = format) {
+    if (!tpl) return;
+    const values: Record<string, string> = {};
+    for (const v of tpl.vars) {
+      if (v.key.startsWith("button.")) {
+        const tail = link && v.prefix && link.startsWith(v.prefix) ? link.slice(v.prefix.length) : link.replace(/^https?:\/\/[^/]+\//, "");
+        values[v.key] = tail || "teste";
+      } else values[v.key] = `Teste ${v.key}`;
+    }
+    const out = messageVars(values, f);
+    setFields(out.Fields ? JSON.stringify(out.Fields) : "");
+    setButtonFields(out.ButtonFields ? JSON.stringify(out.ButtonFields) : "");
+  }
+  const sentOk = (() => {
+    try {
+      return !!sendRes && sendRes.status === 200 && !!JSON.parse(sendRes.text)?.Messages?.[0]?.success;
+    } catch {
+      return false;
+    }
+  })();
 
   async function run<T>(key: string, fn: () => Promise<T>) {
     setBusy(key);
@@ -134,13 +159,42 @@ export function WhatsappTest() {
                 <select value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
                   <option value="">Escolha</option>
                   {templates.map((t) => (
-                    <option key={t.id} value={t.id}>{`${t.name} (${t.language}, ${t.status})`}</option>
+                    <option key={t.id} value={t.id}>{`${t.name} (${t.language})${t.buttons.length ? `, ${t.buttons.length} botão(ões)` : ""}`}</option>
                   ))}
                 </select>
               ) : (
                 <input value={templateId} onChange={(e) => setTemplateId(e.target.value)} placeholder="id do template (liste no passo 2)" />
               )}
             </label>
+            {tpl && (
+              <div className="wa-helper">
+                {tpl.body && <pre className="small raw">{tpl.body}</pre>}
+                {tpl.buttons.map((b, i) => (
+                  <p key={i} className="hint">
+                    Botão "{b.text}" {b.url ? `abre ${b.url}` : `(${b.type.toLowerCase()})`}
+                  </p>
+                ))}
+                {tpl.vars.some((v) => v.key.startsWith("button.")) && (
+                  <>
+                    <label>
+                      Link completo para o botão (o final dele vai na variável)
+                      <input value={link} onChange={(e) => setLink(e.target.value)} />
+                    </label>
+                    <label>
+                      Formato das variáveis de botão
+                      <select value={format} onChange={(e) => { const f = e.target.value as WaButtonFormat; setFormat(f); fill(f); }}>
+                        {Object.entries(WA_BUTTON_FORMATS).map(([k, l]) => (
+                          <option key={k} value={k}>{l}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </>
+                )}
+                <button type="button" className="secondary" onClick={() => fill()}>
+                  Preencher Fields e ButtonFields com este template
+                </button>
+              </div>
+            )}
             <label>
               Fields (JSON, opcional: variáveis do template)
               <textarea rows={3} value={fields} onChange={(e) => setFields(e.target.value)} placeholder='{"1": "Maria"}' />
@@ -166,6 +220,15 @@ export function WhatsappTest() {
         </button>
         <p className="hint">Envia uma mensagem de verdade para o número acima, uma vez por clique.</p>
         <Raw r={sendRes} label="Resposta" />
+        {sentOk && type === "Template" && tpl?.vars.some((v) => v.key.startsWith("button.")) && (
+          <p className="hint">
+            Chegou com o link certo no botão?{" "}
+            <button type="button" className="secondary" onClick={async () => setAppFormat(await setWaButtonFormat(format))}>
+              Usar o formato {WA_BUTTON_FORMATS[format]} no app
+            </button>
+          </p>
+        )}
+        {appFormat && <p className="hint">Formato de botão usado pelo app hoje: {WA_BUTTON_FORMATS[appFormat]}</p>}
       </fieldset>
     </div>
   );

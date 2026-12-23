@@ -5,7 +5,7 @@ import { parseVturbEmbed } from "../src/lib/vturb.ts";
 import { isValidCode, newCode } from "../src/lib/codes.ts";
 import { nextSlots, parseTime } from "../src/lib/slots.ts";
 import { composePhone } from "../src/lib/phone.ts";
-import { buildFields, formatWhen, parseTemplates, sendResult } from "../src/lib/whatsapp.ts";
+import { buildFields, formatWhen, linkTail, messageVars, parseTemplates, prefixWarning, sendResult } from "../src/lib/whatsapp.ts";
 
 const EMBED = `<vturb-smartplayer id="vid-6a11c692745d41ed7058c357" style="display: block; margin: 0 auto; width: 100%; "></vturb-smartplayer> <script type="text/javascript"> var s=document.createElement("script"); s.src="https://scripts.converteai.net/cddf086f-b911-45e1-9f27-40bc790eda73/players/6a11c692745d41ed7058c357/v4/player.js", s.async=!0,document.head.appendChild(s); </script>`;
 
@@ -97,4 +97,20 @@ test("WhatsApp: variáveis do template, valores e resposta do envio", () => {
   assert.deepEqual(f, { "1": "Maria", "2": "Kátia", "3": "https://x/a?id=1" });
   assert.equal(sendResult({ error: null, Messages: [{ success: true, messageId: "wamid.1", error: null }] }).ok, true);
   assert.equal(sendResult({ error: null, Messages: [{ success: false, error: "(#131026)" }] }).ok, false);
+});
+
+test("WhatsApp: botão de URL com variável manda só o final do link pessoal", () => {
+  const [t] = parseTemplates({ templates: [{ id: "5", status: "APPROVED", components: [
+    { type: "BODY", text: "{{1}}" },
+    { type: "BUTTONS", buttons: [{ type: "QUICK_REPLY", text: "Não posso" }, { type: "URL", text: "Assistir", url: "https://aula.x.com/{{1}}" }] },
+  ] }] });
+  assert.equal(t.unsupported, undefined);
+  assert.deepEqual(t.vars.map((v) => [v.key, v.prefix]), [["1", undefined], ["button.1", "https://aula.x.com/"]]);
+  assert.equal(linkTail("https://aula.x.com/aula-reiki?id=ab12cd34", "https://aula.x.com/"), "aula-reiki?id=ab12cd34");
+  assert.equal(linkTail("http://localhost:3000/aula-reiki?id=ab12cd34", "https://aula.x.com/"), "aula-reiki?id=ab12cd34");
+  assert.equal(prefixWarning("https://aula.x.com/", "https://aula.x.com"), "");
+  assert.ok(prefixWarning("https://outro.com/", "https://aula.x.com"));
+  const values = { "1": "Maria", "button.1": "aula-reiki?id=ab12cd34" };
+  assert.deepEqual(messageVars(values, "lista"), { Fields: { "1": "Maria" }, ButtonFields: [{ "1": "aula-reiki?id=ab12cd34" }] });
+  assert.deepEqual(messageVars(values, "campos"), { Fields: values });
 });

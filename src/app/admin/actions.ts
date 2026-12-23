@@ -8,10 +8,10 @@ import { db, schema } from "@/db";
 import { raiseAlert } from "@/lib/alerts";
 import { retryJob } from "@/lib/jobs";
 import { getSession, requireAdmin } from "@/lib/session";
-import { setSetting, SETTING_KEYS } from "@/lib/settings";
+import { getSetting, setSetting, SETTING_KEYS } from "@/lib/settings";
 import { parseWebinar, valuesFromForm, type WebinarFormValues } from "@/lib/webinar-form";
 import * as ll from "@/lib/leadlovers";
-import { parseTemplates, type WaTemplateInfo } from "@/lib/whatsapp";
+import { parseTemplates, type WaButtonFormat, type WaTemplateInfo } from "@/lib/whatsapp";
 
 export async function login(_: { error?: string; email?: string } | undefined, fd: FormData) {
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
@@ -264,4 +264,17 @@ export async function llSeqTest(
       if (Number.isNaN(n(p.leadId))) return { status: 0, text: "Busque o lead primeiro.", at };
       return done("GET", `/leads/${n(p.leadId)}/machines`);
   }
+}
+
+export async function getWaButtonFormat(): Promise<WaButtonFormat> {
+  await requireAdmin();
+  return (await getSetting(SETTING_KEYS.waButtonFormat)) === "campos" ? "campos" : "lista";
+}
+
+/** Grava o formato dos botões que funcionou no teste; vale para todos os envios do app. */
+export async function setWaButtonFormat(format: WaButtonFormat): Promise<WaButtonFormat> {
+  await requireAdmin();
+  const f: WaButtonFormat = format === "campos" ? "campos" : "lista";
+  await setSetting(SETTING_KEYS.waButtonFormat, f);
+  return f;
 }

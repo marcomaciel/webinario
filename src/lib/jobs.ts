@@ -5,7 +5,7 @@ import * as ll from "./leadlovers";
 import { raiseAlert, errorText } from "./alerts";
 import { appUrl, getSetting, SETTING_KEYS } from "./settings";
 import { allMarksFor, tagFor } from "./tags";
-import { buildFields, sendResult } from "./whatsapp";
+import { buildFields, messageVars, sendResult, type WaButtonFormat } from "./whatsapp";
 
 export type JobPayloads = {
   /** Grava o link pessoal no campo dinâmico e aplica {slug}-link-pronto (dispara as boas-vindas). */
@@ -105,13 +105,13 @@ async function runJob(job: Job): Promise<void> {
         To: row.l.phone,
         Type: "Template",
         TemplateId: config.templateId,
-        Fields: buildFields(config, {
+        ...messageVars(buildFields(config, {
           name: row.l.name,
           title: row.w.title,
           reminderAt: row.r.reminderAt,
           timeZone: row.r.timeZone,
           link: `${await appUrl()}/${row.w.slug}?id=${row.r.code}`,
-        }),
+        }), ((await getSetting(SETTING_KEYS.waButtonFormat)) === "campos" ? "campos" : "lista") as WaButtonFormat),
       };
       const res = await ll.rawCall("POST", "/zaplovers/sendmessage", {}, body);
       let data: unknown = null;

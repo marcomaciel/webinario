@@ -6,6 +6,7 @@ export const SETTING_KEYS = {
   linkFieldId: "leadlovers_link_field_id", // id do campo dinâmico que recebe o link pessoal
   appUrl: "app_url", // ex.: https://aula.seudominio.com.br
   alertEmail: "alert_email", // quem recebe os alertas
+  waButtonFormat: "wa_button_format", // "lista" (ButtonFields) ou "campos" (Fields["button.n"]); ver lib/whatsapp
 } as const;
 
 export async function getSetting(key: string): Promise<string | null> {
