@@ -16,7 +16,10 @@ export default async function WebinarsPage() {
     <>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: 16 }}>
         <h2 style={{ margin: 0 }}>Webinários</h2>
-        <Link className="btn" href="/admin/webinars/novo">Novo webinário</Link>
+        <span className="row">
+          <Link className="btn secondary" href="/admin/webinars/importar">Importar JSON</Link>
+          <Link className="btn" href="/admin/webinars/novo">Novo webinário</Link>
+        </span>
       </div>
       <table className="list">
         <thead>

@@ -19,6 +19,13 @@ export default async function EditWebinar({ params, searchParams }: P) {
         <h2>{w.title}</h2>
         <Link href={`/admin/webinars/${w.id}/resultados`}>Resultados →</Link>
       </div>
+      <form className="export-box" method="get" action={`/admin/webinars/${w.id}/exportar`}>
+        <button className="secondary">Exportar JSON</button>
+        <label className="hint">
+          <input type="checkbox" name="inscritos" value="1" /> Incluir inscritos e histórico (o arquivo passa a ter dados pessoais:
+          nome, e-mail e WhatsApp; guarde com cuidado)
+        </label>
+      </form>
       <WebinarForm
         id={w.id}
         initial={valuesFromWebinar(w)}

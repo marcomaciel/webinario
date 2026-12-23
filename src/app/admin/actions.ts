@@ -11,6 +11,7 @@ import { getSession, requireAdmin } from "@/lib/session";
 import { getSetting, setSetting, SETTING_KEYS } from "@/lib/settings";
 import { parseWebinar, valuesFromForm, type WebinarFormValues } from "@/lib/webinar-form";
 import * as ll from "@/lib/leadlovers";
+import { planImport, runImport, type ImportMode, type ImportPlan } from "@/lib/webinar-io";
 import { parseTemplates, type WaButtonFormat, type WaTemplateInfo } from "@/lib/whatsapp";
 
 export async function login(_: { error?: string; email?: string } | undefined, fd: FormData) {
@@ -277,4 +278,23 @@ export async function setWaButtonFormat(format: WaButtonFormat): Promise<WaButto
   const f: WaButtonFormat = format === "campos" ? "campos" : "lista";
   await setSetting(SETTING_KEYS.waButtonFormat, f);
   return f;
+}
+
+// ---- Importar webinário (JSON exportado por este sistema) ----
+
+export async function previewImportAction(text: string): Promise<ImportPlan> {
+  await requireAdmin();
+  return planImport(text);
+}
+
+export async function runImportAction(text: string, mode: ImportMode, confirmReplace: boolean): Promise<{ id?: number; error?: string }> {
+  await requireAdmin();
+  if (mode === "substituir" && !confirmReplace) return { error: "Confirme que o webinário atual e os inscritos dele serão apagados." };
+  try {
+    const r = await runImport(text, mode);
+    if (r.id) revalidatePath("/admin");
+    return r;
+  } catch (err) {
+    return { error: `Nada foi gravado: ${err instanceof Error ? err.message : String(err)}` };
+  }
 }

@@ -141,3 +141,11 @@ No cadastro do webinário, "WhatsApp enviado pelo app": número que envia, templ
 
 `/admin/email-sequencia` (menu "Teste e-mail"): verifica se o token vale na API nova (`api.leadlovers.com`, cabeçalho `x-api-token`; se não valer, use `LEADLOVERS_API_TOKEN`), busca o lead pelo e-mail, escolhe máquina, sequência e nível e, no clique, copia (`POST /leads/machine`, não tira de nenhuma máquina) ou move dentro da mesma máquina (`POST /leads/move`, troca a sequência ali). Mostra a hora de cada pedido, a resposta crua, o estado da ação (`GET /bulk-actions/:id`, citado na documentação mas fora da lista de rotas) e onde o lead está. Serve para medir o atraso antes de usar no lembrete por e-mail.
 
+## Exportar e importar webinário (JSON)
+
+- **Exportar**: no cadastro do webinário, "Exportar JSON". Baixa o cadastro completo. A caixa "Incluir inscritos e histórico" (desmarcada) acrescenta inscrições, pessoas (nome, e-mail, WhatsApp), marcos, aceite e UTM: o arquivo passa a ter dados pessoais. Tokens, senhas, configurações do servidor e fila de integrações nunca vão no arquivo.
+- **Importar**: Webinários > "Importar JSON". Mostra um resumo antes de gravar. Se o endereço estiver livre, entra igual (mesmos links pessoais, para os links já enviados continuarem valendo). Se já existir, escolha "cópia" (`-copia`, rascunho, links novos) ou "substituir" (apaga o atual e os inscritos dele, com confirmação). Tudo numa transação: se algo falhar, nada é gravado.
+- Importar não envia mensagem, não aplica tag e não agenda lembrete: lembretes pendentes e o "não abriu" ficam marcados como tratados. Pessoa que já existe no servidor mantém os dados de lá. Link pessoal já usado no servidor ganha código novo (o resumo avisa).
+- Imagens: o arquivo guarda os endereços (capa, logo, foto, depoimentos), não as imagens; não há upload no sistema.
+- O arquivo tem `format: "webinario-export"` e `version`; versão mais nova que a do sistema é recusada.
+
