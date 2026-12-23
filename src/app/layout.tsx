@@ -9,7 +9,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      {/* extensões do navegador (ex.: ColorZilla põe cz-shortcut-listen) mexem no <body> antes do React; só os atributos dele são ignorados */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }
