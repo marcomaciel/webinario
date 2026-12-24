@@ -108,8 +108,11 @@ os que falharam.
 
 ## Produção (Coolify)
 
-- Recurso PostgreSQL 16 no Coolify (com backup agendado) e uma aplicação a partir deste repositório usando o
-  `Dockerfile`.
+- Recurso PostgreSQL 18 no Coolify (com backup agendado) e uma aplicação a partir deste repositório usando o
+  `Dockerfile`. As migrações rodam sozinhas na subida do app (testado em PostgreSQL 18.7).
+- O `docker-compose.local.yml` do Mac continua em PostgreSQL 16 por enquanto: o volume local foi criado na 16 e não abre
+  na 18 (e a imagem 18 guarda os dados em outro caminho). Para passar o Mac para a 18, exporte o webinário (JSON com
+  inscritos), suba um volume novo na 18 e importe.
 - Variáveis de ambiente: as mesmas do `.env.example`, com `DATABASE_URL` do Postgres do Coolify e
   `APP_URL=https://aula.universidadereiki.com`.
 - Domínio `aula.universidadereiki.com` (DNS na Cloudflare apontando para o servidor) e health check em `/api/health`.
