@@ -1,5 +1,9 @@
-# Local: "docker compose up -d db" sobe só o banco (use npm run dev para o app).
-# "docker compose --profile app up --build" sobe banco + app como vai rodar no Coolify.
+# Só para rodar no Mac. Produção (Coolify) usa o Dockerfile, com o PostgreSQL como recurso separado.
+# O nome não é docker-compose.yml de propósito: assim o Coolify não confunde o projeto com Docker Compose.
+# Banco:            docker compose -f docker-compose.local.yml up -d db   (depois npm run dev)
+# Banco + app:      docker compose -f docker-compose.local.yml --profile app up --build
+# "name" fixo = o mesmo projeto e o mesmo volume (webinario_pgdata) de antes da troca de nome.
+name: webinario
 services:
   db:
     image: postgres:16-alpine

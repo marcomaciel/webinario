@@ -12,7 +12,7 @@ Precisa de Node 22 e Docker (Docker Desktop ou OrbStack).
 ```bash
 cd /Users/marco/dev/webinario
 cp .env.example .env.local        # preencha (veja abaixo)
-docker compose up -d db           # sobe o Postgres
+docker compose -f docker-compose.local.yml up -d db   # sobe o Postgres
 npm install
 npm run dev                       # http://localhost:3000
 ```
@@ -113,7 +113,7 @@ os que falharam.
 - Variáveis de ambiente: as mesmas do `.env.example`, com `DATABASE_URL` do Postgres do Coolify e
   `APP_URL=https://aula.universidadereiki.com`.
 - Domínio `aula.universidadereiki.com` (DNS na Cloudflare apontando para o servidor) e health check em `/api/health`.
-- Para testar a imagem igual à de produção no Mac: `docker compose --profile app up --build`.
+- Para testar a imagem igual à de produção no Mac: `docker compose -f docker-compose.local.yml --profile app up --build`. No Coolify, o app é criado com o build pack **Dockerfile** (não Docker Compose) e o PostgreSQL é um recurso separado; `DATABASE_URL` aponta para ele.
 
 ## Desenvolvimento
 
